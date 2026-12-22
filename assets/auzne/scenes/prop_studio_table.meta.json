@@ -1,0 +1,13 @@
+{
+  "name": "Studio Table",
+  "description": "Tabletop surface with front standing/hand interaction anchor.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "furniture",
+    "table",
+    "anchor"
+  ],
+  "min_app_version": "1.0.0"
+}

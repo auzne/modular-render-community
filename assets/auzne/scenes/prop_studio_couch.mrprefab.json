@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "prefab_id": "community_prop_studio_couch",
+  "name": "Studio Couch",
+  "description": "Deformable 2-seater sofa with dual seat anchors and weight-driven cushion indentation.",
+  "kind": "scene_layout",
+  "category": "Props",
+  "tags": [
+    "prop",
+    "furniture",
+    "couch",
+    "deformable",
+    "seat"
+  ],
+  "created_utc": "2026-12-22T23:04:28.1231613Z",
+  "scene_layout": {
+    "include_environment": false,
+    "include_lights": false,
+    "lights": [],
+    "include_camera": false,
+    "camera_shots": [],
+    "include_props": true,
+    "props": [
+      {
+        "prop_id": "prop_studio_couch",
+        "display_name": "Studio Couch",
+        "kind": "couch",
+        "transform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "Length": 0
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.32,
+          "g": 0.38,
+          "b": 0.48,
+          "a": 1
+        },
+        "visible": true,
+        "deformation": {
+          "enabled": true,
+          "preset": "plush_couch",
+          "mode": "auto",
+          "reference_weight_kg": 70,
+          "max_indent_depth_meters": 0.09,
+          "contact_radius_meters": 0.42,
+          "vertical_contact_range_meters": 0.55,
+          "firmness": 0.42,
+          "edge_bulge": 0.28,
+          "weight_influence": 1,
+          "deform_direction_local": {
+            "x": 0,
+            "y": -1,
+            "z": 0,
+            "Length": 1
+          },
+          "contact_zones": []
+        },
+        "anchors": [
+          {
+            "anchor_id": "seat_left",
+            "label": "Left Seat",
+            "local_position": {
+              "x": -0.42,
+              "y": 0,
+              "z": 0.08,
+              "Length": 0.42755115
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.44
+          },
+          {
+            "anchor_id": "seat_right",
+            "label": "Right Seat",
+            "local_position": {
+              "x": 0.42,
+              "y": 0,
+              "z": 0.08,
+              "Length": 0.42755115
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.44
+          }
+        ],
+        "transform_cues": [],
+        "path_splines": []
+      }
+    ],
+    "include_sceneries": false,
+    "sceneries": [],
+    "include_environment_shaders": false,
+    "environment_shaders": []
+  }
+}

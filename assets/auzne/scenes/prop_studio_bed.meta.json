@@ -1,0 +1,13 @@
+{
+  "name": "Studio Bed",
+  "description": "Deformable mattress \u0026 pillows responding to sitting, lying, or ragdoll contact.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "furniture",
+    "bed",
+    "deformable"
+  ],
+  "min_app_version": "1.0.0"
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "prefab_id": "community_prop_studio_bed",
+  "name": "Studio Bed",
+  "description": "Deformable mattress \u0026 pillows responding to sitting, lying, or ragdoll contact.",
+  "kind": "scene_layout",
+  "category": "Props",
+  "tags": [
+    "prop",
+    "furniture",
+    "bed",
+    "deformable"
+  ],
+  "created_utc": "2026-12-22T23:04:28.1255581Z",
+  "scene_layout": {
+    "include_environment": false,
+    "include_lights": false,
+    "lights": [],
+    "include_camera": false,
+    "camera_shots": [],
+    "include_props": true,
+    "props": [
+      {
+        "prop_id": "prop_studio_bed",
+        "display_name": "Studio Bed",
+        "kind": "bed",
+        "transform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "Length": 0
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.76,
+          "g": 0.74,
+          "b": 0.7,
+          "a": 1
+        },
+        "visible": true,
+        "deformation": {
+          "enabled": true,
+          "preset": "soft_mattress",
+          "mode": "auto",
+          "reference_weight_kg": 70,
+          "max_indent_depth_meters": 0.115,
+          "contact_radius_meters": 0.52,
+          "vertical_contact_range_meters": 0.62,
+          "firmness": 0.34,
+          "edge_bulge": 0.24,
+          "weight_influence": 1,
+          "deform_direction_local": {
+            "x": 0,
+            "y": -1,
+            "z": 0,
+            "Length": 1
+          },
+          "contact_zones": []
+        },
+        "anchors": [
+          {
+            "anchor_id": "bed_edge",
+            "label": "Bed Edge",
+            "local_position": {
+              "x": 0,
+              "y": 0,
+              "z": 0.85,
+              "Length": 0.85
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.5
+          },
+          {
+            "anchor_id": "bed_center",
+            "label": "Mattress Center",
+            "local_position": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "Length": 0
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.5
+          }
+        ],
+        "transform_cues": [],
+        "path_splines": []
+      }
+    ],
+    "include_sceneries": false,
+    "sceneries": [],
+    "include_environment_shaders": false,
+    "environment_shaders": []
+  }
+}

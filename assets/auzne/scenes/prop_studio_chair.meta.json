@@ -1,0 +1,14 @@
+{
+  "name": "Studio Chair",
+  "description": "Seat interaction anchor for \u0027Walk to Chair \u0026 Sit\u0027 \u002B Contact IK.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "furniture",
+    "chair",
+    "seat",
+    "ik"
+  ],
+  "min_app_version": "1.0.0"
+}
