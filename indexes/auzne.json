@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "author": "auzne",
+  "branch": "user/auzne",
+  "updated_utc": "2026-12-22T22:53:14Z",
+  "items": [
+    {
+      "id": "auzne/packs/starter-humanoid",
+      "author": "auzne",
+      "category": "pack",
+      "name": "Starter Humanoid Pack",
+      "description": "Sculpted CC0 humanoid studio figures and polished modular animation set demonstrating intra-group switches, enter/exit transitions, reversed-enter exits, stance bridges, animation inheritance, and multi-character sync.",
+      "version": "1.0.0",
+      "license": "CC0-1.0",
+      "format": "mrpack",
+      "tags": [
+        "casual",
+        "idle",
+        "locomotion",
+        "energetic",
+        "bridge",
+        "seated",
+        "friendly",
+        "emote",
+        "sync",
+        "multi_character"
+      ],
+      "body_types": [
+        "humanoid"
+      ],
+      "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/packs/starter-humanoid.mrpack",
+      "sha256": "ee22a122cc77cc338a78a7e4d0377db2593fc78b01979d4b77ced5d7a085513c",
+      "size_bytes": 388331,
+      "thumbnail_url": null,
+      "updated_utc": "2026-12-22T22:53:14Z",
+      "min_app_version": null
+    },
+    {
+      "id": "auzne/packs/studio-expressive",
+      "author": "auzne",
+      "category": "pack",
+      "name": "Studio Expressive & Action Pack",
+      "description": "Curated CC0 modular emotes, upper-body gestures, relaxed jog, seated talk, and athletic jump clips.",
+      "version": "1.0.0",
+      "license": "CC0-1.0",
+      "format": "mrpack",
+      "tags": [
+        "emote",
+        "celebration",
+        "happy",
+        "upper_body",
+        "dialogue",
+        "subtle",
+        "head",
+        "gesture",
+        "direction",
+        "formal",
+        "greeting",
+        "locomotion",
+        "athletic",
+        "jog",
+        "action",
+        "jump",
+        "seated",
+        "casual",
+        "idle",
+        "thinking"
+      ],
+      "body_types": [],
+      "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/packs/studio-expressive.mrpack",
+      "sha256": "fae437a09234daf243736bcfff1d1a6f685dd373491f45a5f909320335dd3409",
+      "size_bytes": 41834,
+      "thumbnail_url": null,
+      "updated_utc": "2026-12-22T22:53:14Z",
+      "min_app_version": null
+    },
+    {
+      "id": "auzne/scenes/starter_demo",
+      "author": "auzne",
+      "category": "scene",
+      "name": "Starter Demo Scene",
+      "description": "Portable multi-character demo scene showcasing Starter Humanoid Pack and Studio Expressive & Action Pack transitions, layering, and lip-sync.",
+      "version": "1.0.0",
+      "license": "CC0-1.0",
+      "format": "mrender",
+      "tags": [
+        "demo",
+        "starter",
+        "humanoid",
+        "multi-character",
+        "cc0"
+      ],
+      "body_types": [],
+      "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/scenes/starter_demo.mrender",
+      "sha256": "0e3b3c50f22be41463bfde8d3d55dd24e939b0f88e5c627169edd6d72452ddd5",
+      "size_bytes": 5524,
+      "thumbnail_url": null,
+      "updated_utc": "2026-12-22T22:53:14Z",
+      "min_app_version": "1.0.0"
+    }
+  ]
+}
