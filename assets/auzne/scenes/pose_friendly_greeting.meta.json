@@ -1,0 +1,14 @@
+{
+  "name": "Friendly Greeting Wave",
+  "description": "Warm wave greeting animation paired with a Happy facial expression, natural auto-blink, and Eye Look-At Camera.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "pose",
+    "wave",
+    "greeting",
+    "happy",
+    "camera-gaze"
+  ],
+  "min_app_version": "1.0.0"
+}

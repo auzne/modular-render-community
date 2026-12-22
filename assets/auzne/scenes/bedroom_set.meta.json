@@ -1,0 +1,14 @@
+{
+  "name": "Soft Bedroom Relaxation Set",
+  "description": "Deformable studio bed and memory-foam floor cushion lit by a warm bedside point lamp and soft cool window fill.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "bedroom",
+    "bed",
+    "cushion",
+    "deformable",
+    "interior"
+  ],
+  "min_app_version": "1.0.0"
+}

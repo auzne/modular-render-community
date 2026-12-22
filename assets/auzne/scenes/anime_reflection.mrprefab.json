@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "prefab_id": "builtin_prefab_anime_reflection",
+  "name": "Anime Cel Reflection Stage",
+  "description": "Stylized Anime Cel \u002B Ink Outlines preset with an interactive stylized water reflection pool, bright key softbox, and wide \u002B hero orbit shots.",
+  "kind": "scene_layout",
+  "category": "Stylized",
+  "tags": [
+    "anime",
+    "cel",
+    "stylized",
+    "water",
+    "reflection",
+    "pool"
+  ],
+  "created_utc": "2026-12-22T23:01:04.4040045Z",
+  "scene_layout": {
+    "include_environment": true,
+    "environment_track": {
+      "track_id": "environment_main",
+      "default_preset": "anime_cel_ink_outlines",
+      "custom_skybox_enabled": true,
+      "custom_skybox_rotation_degrees": 0,
+      "custom_skybox_energy": 1,
+      "cues": [],
+      "post_fx": {
+        "lut_preset": "none",
+        "lut_intensity": 1,
+        "bloom_threshold": 0.95,
+        "vignette_intensity": 0,
+        "vignette_softness": 0.48,
+        "vignette_color": {
+          "r": 0.02,
+          "g": 0.02,
+          "b": 0.04,
+          "a": 1
+        },
+        "dof_blur_amount": 0.08,
+        "dof_transition_meters": 2.5,
+        "keyframes": []
+      }
+    },
+    "include_lights": true,
+    "lights": [
+      {
+        "light_id": "light_cel_key",
+        "display_name": "Cel Key Softbox",
+        "kind": "area",
+        "enabled": true,
+        "transform": {
+          "position": {
+            "x": 2.4,
+            "y": 3,
+            "z": 2.6,
+            "Length": 4.6389656
+          },
+          "pitch_degrees": -32,
+          "yaw_degrees": 40,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 1,
+          "g": 0.98,
+          "b": 0.94,
+          "a": 1
+        },
+        "energy": 3.2,
+        "range": 14,
+        "attenuation": 1,
+        "cast_shadows": true,
+        "shadow_radius": 0.45,
+        "spot_angle_degrees": 74,
+        "spot_attenuation": 0.85,
+        "area_width": 2,
+        "area_height": 1.4,
+        "transform_cues": [],
+        "cues": []
+      }
+    ],
+    "include_camera": true,
+    "camera_shots": [
+      {
+        "shot_id": "shot_cel_wide",
+        "label": "Reflection Establishing",
+        "start_time": 0,
+        "duration_seconds": 3,
+        "preset": "establishing_wide",
+        "target_bone": "chest",
+        "framing": "center",
+        "fov_degrees_override": 46,
+        "orbit_speed_degrees_per_second": 28,
+        "smoothing_seconds": 0.22,
+        "depth_of_field_enabled": false,
+        "keyframes": [],
+        "dolly_look_at_mode": "target_actor"
+      },
+      {
+        "shot_id": "shot_cel_orbit",
+        "label": "Stylized Orbit",
+        "start_time": 3,
+        "duration_seconds": 4,
+        "preset": "hero_orbit",
+        "target_bone": "chest",
+        "framing": "center",
+        "fov_degrees_override": 42,
+        "orbit_speed_degrees_per_second": 26,
+        "smoothing_seconds": 0.22,
+        "depth_of_field_enabled": false,
+        "keyframes": [],
+        "dolly_look_at_mode": "target_actor"
+      }
+    ],
+    "include_props": true,
+    "props": [
+      {
+        "prop_id": "prop_anime_pool",
+        "display_name": "Reflection Pool",
+        "kind": "liquid_surface",
+        "transform": {
+          "position": {
+            "x": 0,
+            "y": 0.02,
+            "z": 0,
+            "Length": 0.02
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.3,
+          "g": 0.84,
+          "b": 0.98,
+          "a": 0.82
+        },
+        "visible": true,
+        "liquid_surface": {
+          "preset": "stylized_anime",
+          "width_meters": 5,
+          "depth_meters": 5,
+          "mesh_subdivisions": 64,
+          "wave_amplitude": 0.05,
+          "wave_frequency": 2.6,
+          "wave_speed": 1.55,
+          "wave_steepness": 0.28,
+          "shallow_color": {
+            "r": 0.3,
+            "g": 0.84,
+            "b": 0.98,
+            "a": 0.82
+          },
+          "deep_color": {
+            "r": 0.09,
+            "g": 0.42,
+            "b": 0.78,
+            "a": 0.92
+          },
+          "foam_color": {
+            "r": 0.98,
+            "g": 0.99,
+            "b": 1,
+            "a": 1
+          },
+          "opacity": 0.86,
+          "roughness": 0.22,
+          "refraction_ior": 1.333,
+          "foam_threshold": 0.62,
+          "foam_intensity": 0.85,
+          "emission_strength": 0.08,
+          "stylized_cel": true,
+          "interactive_ripples": true,
+          "ripple_strength": 0.055,
+          "ripple_radius": 1
+        },
+        "anchors": [],
+        "transform_cues": [],
+        "path_splines": []
+      }
+    ],
+    "include_sceneries": false,
+    "sceneries": [],
+    "include_environment_shaders": false,
+    "environment_shaders": []
+  }
+}

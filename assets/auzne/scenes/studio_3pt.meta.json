@@ -1,0 +1,14 @@
+{
+  "name": "Three-Point Portrait Studio",
+  "description": "Balanced Soft Studio PBR lighting with warm key softbox, cool fill softbox, crisp back-rim spotlight, and medium \u002B close-up portrait camera cuts.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "studio",
+    "lighting",
+    "three-point",
+    "portrait",
+    "pbr"
+  ],
+  "min_app_version": "1.0.0"
+}
