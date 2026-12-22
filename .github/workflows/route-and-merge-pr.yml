@@ -104,6 +104,22 @@ jobs:
                       check=True,
                   )
 
+              # Sync latest master into user/<author> so PRs branched from master never conflict on index.json.
+              sync = subprocess.run(
+                  [
+                      "gh", "api", "--method", "POST", f"repos/{repo}/merges",
+                      "-f", f"base={target_branch}",
+                      "-f", "head=master",
+                      "-f", f"commit_message=chore: sync master into {target_branch}",
+                  ],
+                  capture_output=True,
+                  text=True,
+              )
+              if sync.returncode == 0:
+                  print(f"Synced master into {target_branch}.")
+              else:
+                  print(f"Master sync note for {target_branch}: {sync.stderr.strip()}")
+
               # Retarget PR to user/<author> if it currently targets master (or another branch).
               if current_base != target_branch:
                   print(f"Retargeting PR #{num} from '{current_base}' to '{target_branch}'...")
@@ -112,7 +128,19 @@ jobs:
                       check=True,
                   )
 
-              # Attempt immediate squash-merge; fall back to --auto if checks need to finish on new base.
+              # If PR branch is behind target_branch, ask GitHub to update it automatically.
+              refreshed_pr = json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/pulls/{num}"],
+                  text=True,
+              ))
+              if refreshed_pr.get("mergeable_state") == "behind":
+                  print(f"PR #{num} is behind {target_branch}; updating PR branch...")
+                  subprocess.run(
+                      ["gh", "api", "--method", "PUT", f"repos/{repo}/pulls/{num}/update-branch"],
+                      check=False,
+                  )
+
+              # Attempt immediate squash-merge; fall back to --auto if strict checks need to finish.
               print(f"Merging validated PR #{num} into {target_branch}...")
               merge = subprocess.run(
                   ["gh", "pr", "merge", str(num), "--repo", repo, "--squash"],
