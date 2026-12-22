@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "prefab_id": "builtin_prefab_shot_portrait_closeup",
+  "name": "Cinematic Portrait Close-Up",
+  "description": "3s telephoto close-up targeting the character\u0027s head with Left-Third composition, 35\u00B0 lens, and shallow depth-of-field.",
+  "kind": "shot_preset",
+  "category": "Camera Shots",
+  "tags": [
+    "camera",
+    "portrait",
+    "closeup",
+    "head",
+    "telephoto",
+    "dof"
+  ],
+  "created_utc": "2026-12-22T23:01:04.404931Z",
+  "shot_preset": {
+    "shot": {
+      "shot_id": "shot_preset_portrait",
+      "label": "Portrait Close-Up",
+      "start_time": 0,
+      "duration_seconds": 3,
+      "preset": "close_up_portrait",
+      "target_bone": "head",
+      "framing": "left_third",
+      "fov_degrees_override": 35,
+      "orbit_speed_degrees_per_second": 28,
+      "smoothing_seconds": 0.25,
+      "depth_of_field_enabled": true,
+      "keyframes": [],
+      "dolly_look_at_mode": "target_actor"
+    },
+    "include_environment_cue": false,
+    "include_lights": false,
+    "lights": []
+  }
+}

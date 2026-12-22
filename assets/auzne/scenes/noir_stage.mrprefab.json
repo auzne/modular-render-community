@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "prefab_id": "builtin_prefab_noir_stage",
+  "name": "Dramatic Noir Spotlight",
+  "description": "High-Contrast Noir mood with an overhead dramatic spotlight, subtle cyan back-rim spot, bar stool centerpiece, and slow Hero Orbit camera.",
+  "kind": "scene_layout",
+  "category": "Cinematic",
+  "tags": [
+    "noir",
+    "dramatic",
+    "spotlight",
+    "monochrome",
+    "orbit"
+  ],
+  "created_utc": "2026-12-22T23:01:04.4039871Z",
+  "scene_layout": {
+    "include_environment": true,
+    "environment_track": {
+      "track_id": "environment_main",
+      "default_preset": "high_contrast_noir",
+      "custom_skybox_enabled": true,
+      "custom_skybox_rotation_degrees": 0,
+      "custom_skybox_energy": 1,
+      "cues": [],
+      "post_fx": {
+        "lut_preset": "none",
+        "lut_intensity": 1,
+        "bloom_threshold": 0.95,
+        "vignette_intensity": 0,
+        "vignette_softness": 0.48,
+        "vignette_color": {
+          "r": 0.02,
+          "g": 0.02,
+          "b": 0.04,
+          "a": 1
+        },
+        "dof_blur_amount": 0.08,
+        "dof_transition_meters": 2.5,
+        "keyframes": []
+      }
+    },
+    "include_lights": true,
+    "lights": [
+      {
+        "light_id": "light_noir_top",
+        "display_name": "Overhead Key Spot",
+        "kind": "spot",
+        "enabled": true,
+        "transform": {
+          "position": {
+            "x": 0.55,
+            "y": 3.8,
+            "z": 0.9,
+            "Length": 3.9436657
+          },
+          "pitch_degrees": -72,
+          "yaw_degrees": 24,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 1,
+          "g": 0.97,
+          "b": 0.92,
+          "a": 1
+        },
+        "energy": 7.2,
+        "range": 16,
+        "attenuation": 1,
+        "cast_shadows": true,
+        "shadow_radius": 0.12,
+        "spot_angle_degrees": 28,
+        "spot_attenuation": 1.6,
+        "area_width": 1.5,
+        "area_height": 1,
+        "transform_cues": [],
+        "cues": []
+      },
+      {
+        "light_id": "light_noir_rim",
+        "display_name": "Edge Rim Spot",
+        "kind": "spot",
+        "enabled": true,
+        "transform": {
+          "position": {
+            "x": -1.8,
+            "y": 2.3,
+            "z": -2.4,
+            "Length": 3.7802117
+          },
+          "pitch_degrees": -24,
+          "yaw_degrees": -144,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.7,
+          "g": 0.84,
+          "b": 1,
+          "a": 1
+        },
+        "energy": 4.2,
+        "range": 16,
+        "attenuation": 1,
+        "cast_shadows": true,
+        "shadow_radius": 0.12,
+        "spot_angle_degrees": 36,
+        "spot_attenuation": 1.3,
+        "area_width": 1.5,
+        "area_height": 1,
+        "transform_cues": [],
+        "cues": []
+      }
+    ],
+    "include_camera": true,
+    "camera_shots": [
+      {
+        "shot_id": "shot_noir_orbit",
+        "label": "Noir Hero Orbit",
+        "start_time": 0,
+        "duration_seconds": 5,
+        "preset": "hero_orbit",
+        "target_bone": "chest",
+        "framing": "center",
+        "fov_degrees_override": 38,
+        "orbit_speed_degrees_per_second": 22,
+        "smoothing_seconds": 0.22,
+        "depth_of_field_enabled": true,
+        "keyframes": [],
+        "dolly_look_at_mode": "target_actor"
+      }
+    ],
+    "include_props": true,
+    "props": [
+      {
+        "prop_id": "prop_noir_stool",
+        "display_name": "Stage Stool",
+        "kind": "stool",
+        "transform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -0.35,
+            "Length": 0.35
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.42,
+          "g": 0.46,
+          "b": 0.52,
+          "a": 1
+        },
+        "visible": true,
+        "anchors": [
+          {
+            "anchor_id": "seat",
+            "label": "High Seat",
+            "local_position": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "Length": 0
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.66
+          }
+        ],
+        "transform_cues": [],
+        "path_splines": []
+      }
+    ],
+    "include_sceneries": false,
+    "sceneries": [],
+    "include_environment_shaders": false,
+    "environment_shaders": []
+  }
+}

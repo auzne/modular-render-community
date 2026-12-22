@@ -1,0 +1,15 @@
+{
+  "name": "Cinematic Portrait Close-Up",
+  "description": "3s telephoto close-up targeting the character\u0027s head with Left-Third composition, 35\u00B0 lens, and shallow depth-of-field.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "camera",
+    "portrait",
+    "closeup",
+    "head",
+    "telephoto",
+    "dof"
+  ],
+  "min_app_version": "1.0.0"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Starter Demo Scene",
+  "description": "Portable multi-character demo scene showcasing Starter Humanoid Pack and Studio Expressive & Action Pack transitions, layering, and lip-sync.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "demo",
+    "starter",
+    "humanoid",
+    "multi-character",
+    "cc0"
+  ],
+  "min_app_version": "1.0.0"
+}

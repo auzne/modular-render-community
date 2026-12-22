@@ -1,0 +1,14 @@
+{
+  "name": "Dramatic Noir Spotlight",
+  "description": "High-Contrast Noir mood with an overhead dramatic spotlight, subtle cyan back-rim spot, bar stool centerpiece, and slow Hero Orbit camera.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "noir",
+    "dramatic",
+    "spotlight",
+    "monochrome",
+    "orbit"
+  ],
+  "min_app_version": "1.0.0"
+}

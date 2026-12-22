@@ -1,0 +1,15 @@
+{
+  "name": "Cozy Lounge Interview",
+  "description": "Golden Hour Rim studio look with a deformable plush couch, accent chair, coffee table, warm practical lamp, softbox key light, and establishing \u002B over-the-shoulder shots.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "lounge",
+    "couch",
+    "chair",
+    "interview",
+    "golden-hour",
+    "furniture"
+  ],
+  "min_app_version": "1.0.0"
+}

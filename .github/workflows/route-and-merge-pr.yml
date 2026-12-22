@@ -18,11 +18,12 @@ jobs:
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout master
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: master
-          fetch-depth: 1
+          fetch-depth: 0
+          token: ${{ secrets.INDEX_BOT_TOKEN || github.token }}
 
       - name: Ensure user/<author> branch, retarget PR, and merge
         env:
@@ -31,6 +32,8 @@ jobs:
           RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           PR_NUMBERS_JSON: ${{ toJson(github.event.workflow_run.pull_requests) }}
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 - <<'PY'
           import json, os, re, subprocess, sys
 
@@ -104,6 +107,22 @@ jobs:
                       check=True,
                   )
 
+              # Sync latest master into user/<author> (master is authoritative for index.json/indexes/tooling).
+              subprocess.run(["git", "fetch", "origin", "master", target_branch], check=True)
+              subprocess.run(["git", "checkout", "-B", target_branch, f"origin/{target_branch}"], check=True)
+              merge_master = subprocess.run(
+                  ["git", "merge", "--no-edit", "-X", "theirs", "origin/master", "-m", f"chore: sync master into {target_branch}"],
+                  capture_output=True,
+                  text=True,
+              )
+              if merge_master.returncode == 0:
+                  subprocess.run(["git", "push", "origin", target_branch], check=True)
+                  print(f"Synced master into {target_branch}.")
+              else:
+                  subprocess.run(["git", "merge", "--abort"], check=False)
+                  print(f"Master sync note for {target_branch}: {merge_master.stderr.strip()}")
+              subprocess.run(["git", "checkout", "master"], check=True)
+
               # Retarget PR to user/<author> if it currently targets master (or another branch).
               if current_base != target_branch:
                   print(f"Retargeting PR #{num} from '{current_base}' to '{target_branch}'...")
@@ -112,7 +131,19 @@ jobs:
                       check=True,
                   )
 
-              # Attempt immediate squash-merge; fall back to --auto if checks need to finish on new base.
+              # If PR branch is behind target_branch, ask GitHub to update it automatically.
+              refreshed_pr = json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/pulls/{num}"],
+                  text=True,
+              ))
+              if refreshed_pr.get("mergeable_state") == "behind":
+                  print(f"PR #{num} is behind {target_branch}; updating PR branch...")
+                  subprocess.run(
+                      ["gh", "api", "--method", "PUT", f"repos/{repo}/pulls/{num}/update-branch"],
+                      check=False,
+                  )
+
+              # Attempt immediate squash-merge; fall back to --auto if strict checks need to finish.
               print(f"Merging validated PR #{num} into {target_branch}...")
               merge = subprocess.run(
                   ["gh", "pr", "merge", str(num), "--repo", repo, "--squash"],

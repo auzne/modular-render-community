@@ -1,0 +1,14 @@
+{
+  "name": "Deep Thought / Ponder",
+  "description": "Thoughtful chin-resting idle pose with neutral expression and natural auto-blink.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "pose",
+    "think",
+    "ponder",
+    "idle",
+    "expressive"
+  ],
+  "min_app_version": "1.0.0"
+}

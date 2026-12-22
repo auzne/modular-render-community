@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "prefab_id": "builtin_prefab_pose_friendly_greeting",
+  "name": "Friendly Greeting Wave",
+  "description": "Warm wave greeting animation paired with a Happy facial expression, natural auto-blink, and Eye Look-At Camera.",
+  "kind": "character_pose_preset",
+  "category": "Character Poses",
+  "tags": [
+    "pose",
+    "wave",
+    "greeting",
+    "happy",
+    "camera-gaze"
+  ],
+  "created_utc": "2026-12-22T23:01:04.4052249Z",
+  "character_pose": {
+    "include_graph": true,
+    "animation_id": "builtin_starter/emote:wave_hello",
+    "node_parameters": {
+      "speed": 1,
+      "loop_count": 2,
+      "mirror": false
+    },
+    "include_transform": false,
+    "include_expression": true,
+    "expression_settings": {
+      "default_expression": "happy",
+      "default_intensity": 0.85,
+      "auto_blink_enabled": true,
+      "blink_interval_seconds": 3.6,
+      "blink_duration_seconds": 0.15,
+      "blink_jitter": 0.35,
+      "blink_seed": 1337,
+      "default_look_at_mode": "camera",
+      "look_at_head_follow_weight": 0.4,
+      "look_at_eye_max_yaw_degrees": 24,
+      "look_at_eye_max_pitch_degrees": 16,
+      "look_at_head_max_yaw_degrees": 28,
+      "look_at_head_max_pitch_degrees": 18
+    },
+    "include_hidden_mesh_parts": false,
+    "hidden_mesh_parts": [],
+    "include_physics_settings": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Anime Cel Reflection Stage",
+  "description": "Stylized Anime Cel \u002B Ink Outlines preset with an interactive stylized water reflection pool, bright key softbox, and wide \u002B hero orbit shots.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "anime",
+    "cel",
+    "stylized",
+    "water",
+    "reflection",
+    "pool"
+  ],
+  "min_app_version": "1.0.0"
+}

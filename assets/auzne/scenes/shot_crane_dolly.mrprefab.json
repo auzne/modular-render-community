@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "prefab_id": "builtin_prefab_shot_crane_dolly",
+  "name": "Sweeping Crane Dolly",
+  "description": "4s 3D curved crane/dolly path sweeping from a low front-left angle up to a high sweeping right vista while tracking the active character.",
+  "kind": "shot_preset",
+  "category": "Camera Shots",
+  "tags": [
+    "camera",
+    "dolly",
+    "crane",
+    "spline",
+    "cinematic"
+  ],
+  "created_utc": "2026-12-22T23:01:04.4049314Z",
+  "shot_preset": {
+    "shot": {
+      "shot_id": "shot_preset_crane",
+      "label": "Sweeping Crane Dolly",
+      "start_time": 0,
+      "duration_seconds": 4,
+      "preset": "dolly_path",
+      "target_bone": "chest",
+      "framing": "center",
+      "fov_degrees_override": 45,
+      "orbit_speed_degrees_per_second": 28,
+      "smoothing_seconds": 0.18,
+      "depth_of_field_enabled": false,
+      "keyframes": [],
+      "dolly_path": {
+        "path_id": "path_preset_crane",
+        "label": "Crane Dolly Path",
+        "enabled": true,
+        "start_time": 0,
+        "duration_seconds": 4,
+        "curve_kind": "catmull_rom",
+        "easing": "ease_in_out",
+        "closed_loop": false,
+        "loop_mode": "hold_end",
+        "orient_to_path": false,
+        "orient_pitch": false,
+        "yaw_offset_degrees": 0,
+        "bank_strength": 0,
+        "waypoints": [
+          {
+            "position": {
+              "x": -2.6,
+              "y": 1,
+              "z": 3.2,
+              "Length": 4.2426405
+            },
+            "handle_in": {
+              "x": 0,
+              "y": 0,
+              "z": -0.5,
+              "Length": 0.5
+            },
+            "handle_out": {
+              "x": 0,
+              "y": 0,
+              "z": 0.5,
+              "Length": 0.5
+            },
+            "roll_degrees": 0
+          },
+          {
+            "position": {
+              "x": 0,
+              "y": 2,
+              "z": 3.8,
+              "Length": 4.294182
+            },
+            "handle_in": {
+              "x": 0,
+              "y": 0,
+              "z": -0.5,
+              "Length": 0.5
+            },
+            "handle_out": {
+              "x": 0,
+              "y": 0,
+              "z": 0.5,
+              "Length": 0.5
+            },
+            "roll_degrees": 0
+          },
+          {
+            "position": {
+              "x": 2.8,
+              "y": 3.1,
+              "z": 2.4,
+              "Length": 4.8176756
+            },
+            "handle_in": {
+              "x": 0,
+              "y": 0,
+              "z": -0.5,
+              "Length": 0.5
+            },
+            "handle_out": {
+              "x": 0,
+              "y": 0,
+              "z": 0.5,
+              "Length": 0.5
+            },
+            "roll_degrees": 0
+          }
+        ]
+      },
+      "dolly_look_at_mode": "target_actor"
+    },
+    "include_environment_cue": false,
+    "include_lights": false,
+    "lights": []
+  }
+}
