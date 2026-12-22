@@ -18,11 +18,12 @@ jobs:
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout master
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: master
-          fetch-depth: 1
+          fetch-depth: 0
+          token: ${{ secrets.INDEX_BOT_TOKEN || github.token }}
 
       - name: Ensure user/<author> branch, retarget PR, and merge
         env:
@@ -31,6 +32,8 @@ jobs:
           RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           PR_NUMBERS_JSON: ${{ toJson(github.event.workflow_run.pull_requests) }}
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 - <<'PY'
           import json, os, re, subprocess, sys
 
@@ -104,21 +107,21 @@ jobs:
                       check=True,
                   )
 
-              # Sync latest master into user/<author> so PRs branched from master never conflict on index.json.
-              sync = subprocess.run(
-                  [
-                      "gh", "api", "--method", "POST", f"repos/{repo}/merges",
-                      "-f", f"base={target_branch}",
-                      "-f", "head=master",
-                      "-f", f"commit_message=chore: sync master into {target_branch}",
-                  ],
+              # Sync latest master into user/<author> (master is authoritative for index.json/indexes/tooling).
+              subprocess.run(["git", "fetch", "origin", "master", target_branch], check=True)
+              subprocess.run(["git", "checkout", "-B", target_branch, f"origin/{target_branch}"], check=True)
+              merge_master = subprocess.run(
+                  ["git", "merge", "--no-edit", "-X", "theirs", "origin/master", "-m", f"chore: sync master into {target_branch}"],
                   capture_output=True,
                   text=True,
               )
-              if sync.returncode == 0:
+              if merge_master.returncode == 0:
+                  subprocess.run(["git", "push", "origin", target_branch], check=True)
                   print(f"Synced master into {target_branch}.")
               else:
-                  print(f"Master sync note for {target_branch}: {sync.stderr.strip()}")
+                  subprocess.run(["git", "merge", "--abort"], check=False)
+                  print(f"Master sync note for {target_branch}: {merge_master.stderr.strip()}")
+              subprocess.run(["git", "checkout", "master"], check=True)
 
               # Retarget PR to user/<author> if it currently targets master (or another branch).
               if current_base != target_branch:
