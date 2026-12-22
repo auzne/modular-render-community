@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Generate per-user index shards (indexes/<user>.json) and merged index.json.
+
+Pure Python standard library implementation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import posixpath
+import sys
+import urllib.parse
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SCHEMA_VERSION = 1
+DEFAULT_FEED_ID = "modular_render_official"
+DEFAULT_FEED_NAME = "Modular Render Community"
+DEFAULT_FEED_DESCRIPTION = "Official community-contributed packs, models, scenes, and animations for Modular Render."
+DEFAULT_HOMEPAGE_URL = "https://github.com/auzne/modular-render-community"
+DEFAULT_RAW_BASE_URL = "https://raw.githubusercontent.com/auzne/modular-render-community"
+
+CATEGORY_MAP: dict[str, tuple[str, tuple[str, ...]]] = {
+    "packs": ("pack", (".mrpack", ".mranim")),
+    "models": ("model", (".glb", ".gltf", ".vrm", ".fbx", ".pmx", ".pmd", ".dae")),
+    "scenes": ("scene", (".mrender", ".mrprefab.json")),
+    "animations": ("animation", (".bvh", ".vmd", ".vpd", ".mrpose.json", ".mranim")),
+}
+
+THUMBNAIL_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def match_primary_extension(filename: str, primary_exts: tuple[str, ...]) -> str | None:
+    lower = filename.lower()
+    # Sort longest first so compound extensions like .mrprefab.json match before .json.
+    for ext in sorted(primary_exts, key=len, reverse=True):
+        if lower.endswith(ext):
+            return ext
+    return None
+
+
+def strip_extension(filename: str, ext: str) -> str:
+    return filename[: len(filename) - len(ext)] if ext else filename
+
+
+def slug_to_title(slug: str) -> str:
+    cleaned = slug.replace("_", " ").replace("-", " ").strip()
+    return " ".join(w.capitalize() for w in cleaned.split()) or slug
+
+
+def read_sidecar_meta(asset_path: Path, stem: str) -> dict[str, Any]:
+    candidates = [
+        asset_path.parent / f"{asset_path.name}.meta.json",
+        asset_path.parent / f"{stem}.meta.json",
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                data = json.loads(cand.read_text(encoding="utf-8-sig"))
+                if isinstance(data, dict):
+                    return data
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                pass
+    return {}
+
+
+def read_embedded_manifest(asset_path: Path, ext: str) -> dict[str, Any]:
+    if ext not in (".mrpack", ".mranim"):
+        return {}
+    try:
+        with zipfile.ZipFile(asset_path, "r") as zf:
+            if "manifest.json" in zf.namelist():
+                data = json.loads(zf.read("manifest.json").decode("utf-8-sig"))
+                if isinstance(data, dict):
+                    return data
+    except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, KeyError):
+        pass
+    return {}
+
+
+def find_thumbnail(asset_path: Path, stem: str, user_root: Path, meta: dict[str, Any]) -> Path | None:
+    explicit = meta.get("thumbnail")
+    if isinstance(explicit, str) and explicit.strip():
+        cand = (asset_path.parent / explicit.strip()).resolve()
+        try:
+            cand.relative_to(user_root.resolve())
+        except ValueError:
+            cand = None
+        if cand is not None and cand.is_file() and cand.suffix.lower() in THUMBNAIL_EXTENSIONS:
+            return cand
+
+    for ext in THUMBNAIL_EXTENSIONS:
+        cand = asset_path.parent / f"{stem}{ext}"
+        if cand.is_file():
+            return cand
+    return None
+
+
+def build_raw_url(raw_base_url: str, branch: str, rel_posix_path: str) -> str:
+    encoded_branch = urllib.parse.quote(branch, safe="/")
+    encoded_path = urllib.parse.quote(rel_posix_path, safe="/")
+    return f"{raw_base_url.rstrip('/')}/{encoded_branch}/{encoded_path}"
+
+
+def collect_string_list(values: Any) -> list[str]:
+    if not isinstance(values, list):
+        return []
+    seen: set[str] = set()
+    out: list[str] = []
+    for item in values:
+        if isinstance(item, str):
+            trimmed = item.strip()
+            if trimmed and trimmed.lower() not in seen:
+                seen.add(trimmed.lower())
+                out.append(trimmed)
+    return out
+
+
+def build_user_shard(
+    assets_root: Path,
+    username: str,
+    branch: str,
+    raw_base_url: str = DEFAULT_RAW_BASE_URL,
+    timestamp: str | None = None,
+) -> dict[str, Any]:
+    now = timestamp or utc_now_iso()
+    user_root = assets_root / username
+    items: list[dict[str, Any]] = []
+
+    if user_root.is_dir():
+        for category_dir, (category_name, primary_exts) in sorted(CATEGORY_MAP.items()):
+            cat_path = user_root / category_dir
+            if not cat_path.is_dir():
+                continue
+
+            for file_path in sorted(cat_path.rglob("*")):
+                if not file_path.is_file() or file_path.is_symlink():
+                    continue
+                if any(part.startswith(".") for part in file_path.relative_to(user_root).parts):
+                    continue
+
+                ext = match_primary_extension(file_path.name, primary_exts)
+                if ext is None:
+                    continue
+
+                stem = strip_extension(file_path.name, ext)
+                rel_from_cat = file_path.relative_to(cat_path).as_posix()
+                rel_slug = strip_extension(rel_from_cat, ext)
+                rel_repo_path = posixpath.join("assets", username, category_dir, rel_from_cat)
+
+                manifest = read_embedded_manifest(file_path, ext)
+                meta = read_sidecar_meta(file_path, stem)
+
+                def pick_str(key: str, default: str | None = None) -> str | None:
+                    for src in (meta, manifest):
+                        val = src.get(key)
+                        if isinstance(val, str) and val.strip():
+                            return val.strip()
+                    return default
+
+                name = pick_str("name", slug_to_title(stem)) or slug_to_title(stem)
+                description = pick_str("description", "") or ""
+                version = pick_str("version", "1.0.0") or "1.0.0"
+                asset_license = pick_str("license")  # None when omitted (user decides license)
+                min_app_version = pick_str("min_app_version")
+
+                tags = collect_string_list(meta.get("tags")) or collect_string_list(manifest.get("tags"))
+                if not tags and isinstance(manifest.get("animations"), list):
+                    derived_tags: list[str] = []
+                    for anim in manifest["animations"]:
+                        if isinstance(anim, dict):
+                            derived_tags.extend(collect_string_list(anim.get("tags")))
+                    tags = collect_string_list(derived_tags)
+
+                body_types = collect_string_list(meta.get("body_types"))
+                if not body_types and isinstance(manifest.get("characters"), list):
+                    derived_bt: list[str] = []
+                    for ch in manifest["characters"]:
+                        if isinstance(ch, dict):
+                            derived_bt.extend(collect_string_list(ch.get("body_types")))
+                    body_types = collect_string_list(derived_bt)
+
+                thumb_path = find_thumbnail(file_path, stem, user_root, meta)
+                thumb_url: str | None = None
+                if thumb_path is not None:
+                    thumb_rel = posixpath.join("assets", username, thumb_path.relative_to(user_root).as_posix())
+                    thumb_url = build_raw_url(raw_base_url, branch, thumb_rel)
+
+                item: dict[str, Any] = {
+                    "id": f"{username}/{category_dir}/{rel_slug}",
+                    "author": username,
+                    "category": category_name,
+                    "name": name,
+                    "description": description,
+                    "version": version,
+                    "license": asset_license,
+                    "format": ext.lstrip("."),
+                    "tags": tags,
+                    "body_types": body_types,
+                    "download_url": build_raw_url(raw_base_url, branch, rel_repo_path),
+                    "sha256": sha256_file(file_path),
+                    "size_bytes": file_path.stat().st_size,
+                    "thumbnail_url": thumb_url,
+                    "updated_utc": now,
+                    "min_app_version": min_app_version,
+                }
+                items.append(item)
+
+    items.sort(key=lambda x: x["id"].lower())
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "author": username,
+        "branch": branch,
+        "updated_utc": now,
+        "items": items,
+    }
+
+
+def merge_shards(
+    indexes_dir: Path,
+    output_path: Path,
+    feed_id: str = DEFAULT_FEED_ID,
+    name: str = DEFAULT_FEED_NAME,
+    description: str = DEFAULT_FEED_DESCRIPTION,
+    homepage_url: str = DEFAULT_HOMEPAGE_URL,
+    timestamp: str | None = None,
+) -> dict[str, Any]:
+    now = timestamp or utc_now_iso()
+    merged_items: list[dict[str, Any]] = []
+
+    if indexes_dir.is_dir():
+        for shard_file in sorted(indexes_dir.glob("*.json")):
+            if not shard_file.is_file():
+                continue
+            data = json.loads(shard_file.read_text(encoding="utf-8"))
+            shard_items = data.get("items", [])
+            if isinstance(shard_items, list):
+                merged_items.extend(shard_items)
+
+    merged_items.sort(key=lambda x: str(x.get("id", "")).lower())
+
+    catalog = {
+        "schema_version": SCHEMA_VERSION,
+        "feed_id": feed_id,
+        "name": name,
+        "description": description,
+        "homepage_url": homepage_url,
+        "updated_utc": now,
+        "items": merged_items,
+    }
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return catalog
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build modular-render-community index shards and merged index.json.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_user = sub.add_parser("update-user", help="Scan assets/<username>/ and write indexes/<username>.json.")
+    p_user.add_argument("--assets-root", type=Path, required=True, help="Path to assets/ directory on user branch.")
+    p_user.add_argument("--username", required=True, help="GitHub username.")
+    p_user.add_argument("--branch", help="Branch name (defaults to user/<username>).")
+    p_user.add_argument("--indexes-dir", type=Path, required=True, help="Path to indexes/ directory on master.")
+    p_user.add_argument("--raw-base-url", default=DEFAULT_RAW_BASE_URL)
+    p_user.add_argument("--timestamp", help="Optional fixed UTC ISO-8601 timestamp.")
+
+    p_merge = sub.add_parser("merge", help="Merge indexes/*.json into root index.json.")
+    p_merge.add_argument("--indexes-dir", type=Path, required=True)
+    p_merge.add_argument("--output", type=Path, required=True)
+    p_merge.add_argument("--feed-id", default=DEFAULT_FEED_ID)
+    p_merge.add_argument("--name", default=DEFAULT_FEED_NAME)
+    p_merge.add_argument("--description", default=DEFAULT_FEED_DESCRIPTION)
+    p_merge.add_argument("--homepage-url", default=DEFAULT_HOMEPAGE_URL)
+    p_merge.add_argument("--timestamp", help="Optional fixed UTC ISO-8601 timestamp.")
+
+    args = parser.parse_args(argv)
+
+    if args.command == "update-user":
+        branch = args.branch or f"user/{args.username}"
+        shard = build_user_shard(
+            assets_root=args.assets_root.resolve(),
+            username=args.username,
+            branch=branch,
+            raw_base_url=args.raw_base_url,
+            timestamp=args.timestamp,
+        )
+        args.indexes_dir.mkdir(parents=True, exist_ok=True)
+        shard_path = args.indexes_dir / f"{args.username}.json"
+        if shard["items"]:
+            shard_path.write_text(json.dumps(shard, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"Wrote {len(shard['items'])} item(s) to {shard_path}")
+        else:
+            if shard_path.exists():
+                shard_path.unlink()
+                print(f"Removed empty shard {shard_path}")
+            else:
+                print(f"No items found for {args.username}; no shard created.")
+        return 0
+
+    if args.command == "merge":
+        catalog = merge_shards(
+            indexes_dir=args.indexes_dir.resolve(),
+            output_path=args.output.resolve(),
+            feed_id=args.feed_id,
+            name=args.name,
+            description=args.description,
+            homepage_url=args.homepage_url,
+            timestamp=args.timestamp,
+        )
+        print(f"Merged {len(catalog['items'])} total item(s) into {args.output}")
+        return 0
+
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

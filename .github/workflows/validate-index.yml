@@ -1,0 +1,74 @@
+name: Validate Index PR
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "index.json"
+      - "indexes/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validate-index:
+    name: validate-index
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted validator from master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: _trusted
+
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: _pr
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect changed files via GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ["REPO"]
+          pr = os.environ["PR_NUMBER"]
+          out = subprocess.check_output(
+              ["gh", "api", "--paginate", f"repos/{repo}/pulls/{pr}/files"],
+              text=True,
+          )
+          decoder = json.JSONDecoder()
+          idx = 0
+          files = []
+          while idx < len(out):
+              while idx < len(out) and out[idx].isspace():
+                  idx += 1
+              if idx >= len(out):
+                  break
+              page, idx = decoder.raw_decode(out, idx)
+              files.extend(page)
+
+          status_map = {"added": "A", "modified": "M", "removed": "D", "renamed": "M"}
+          lines = [f"{status_map.get(f.get('status', 'modified'), 'M')}\t{f['filename']}" for f in files]
+          with open("index_changes.tsv", "w", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + ("\n" if lines else ""))
+          PY
+
+      - name: Validate index JSON and schema
+        run: |
+          python3 _trusted/tools/validate_contribution.py \
+            --repo-root _pr \
+            --validate-index-pr \
+            --changed-files-file index_changes.tsv \
+            --summary-file "$GITHUB_STEP_SUMMARY"

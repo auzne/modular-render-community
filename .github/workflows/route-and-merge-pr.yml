@@ -1,0 +1,130 @@
+name: Route and Auto-Merge Valid PR
+
+on:
+  workflow_run:
+    workflows: ["Validate PR"]
+    types:
+      - completed
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  route-and-merge:
+    name: Route to user branch and merge
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 1
+
+      - name: Ensure user/<author> branch, retarget PR, and merge
+        env:
+          GH_TOKEN: ${{ secrets.INDEX_BOT_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBERS_JSON: ${{ toJson(github.event.workflow_run.pull_requests) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+
+          repo = os.environ["REPO"]
+          head_sha = os.environ["RUN_HEAD_SHA"]
+          prs = json.loads(os.environ["PR_NUMBERS_JSON"] or "[]")
+
+          if not prs:
+              # Fork PRs sometimes omit pull_requests in workflow_run payload; look up by head_sha.
+              out = subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/pulls?state=open&per_page=100"],
+                  text=True,
+              )
+              for cand in json.loads(out):
+                  if cand.get("head", {}).get("sha") == head_sha:
+                      prs.append({"number": cand["number"]})
+
+          if not prs:
+              print("No matching open pull request found for head SHA; skipping.")
+              sys.exit(0)
+
+          username_re = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+
+          for entry in prs:
+              num = entry["number"]
+              pr_data = json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/pulls/{num}"],
+                  text=True,
+              ))
+
+              if pr_data.get("state") != "open" or pr_data.get("draft"):
+                  print(f"PR #{num} is closed or draft; skipping.")
+                  continue
+
+              if pr_data.get("head", {}).get("sha") != head_sha:
+                  print(f"PR #{num} head SHA changed since validation; skipping.")
+                  continue
+
+              head_ref = pr_data.get("head", {}).get("ref", "")
+              if head_ref.startswith("bot/index-"):
+                  print(f"PR #{num} is an index PR; skipping contribution routing.")
+                  continue
+
+              author = pr_data.get("user", {}).get("login", "")
+              if not username_re.match(author):
+                  print(f"PR #{num} author '{author}' failed username check; skipping.")
+                  continue
+
+              target_branch = f"user/{author}"
+              current_base = pr_data.get("base", {}).get("ref", "")
+
+              # Ensure target branch user/<author> exists on origin (created from master).
+              check = subprocess.run(
+                  ["gh", "api", f"repos/{repo}/git/ref/heads/{target_branch}"],
+                  capture_output=True,
+                  text=True,
+              )
+              if check.returncode != 0:
+                  master_ref = json.loads(subprocess.check_output(
+                      ["gh", "api", f"repos/{repo}/git/ref/heads/master"],
+                      text=True,
+                  ))
+                  master_sha = master_ref["object"]["sha"]
+                  print(f"Creating branch {target_branch} from master ({master_sha[:8]})...")
+                  subprocess.run(
+                      [
+                          "gh", "api", "--method", "POST", f"repos/{repo}/git/refs",
+                          "-f", f"ref=refs/heads/{target_branch}",
+                          "-f", f"sha={master_sha}",
+                      ],
+                      check=True,
+                  )
+
+              # Retarget PR to user/<author> if it currently targets master (or another branch).
+              if current_base != target_branch:
+                  print(f"Retargeting PR #{num} from '{current_base}' to '{target_branch}'...")
+                  subprocess.run(
+                      ["gh", "pr", "edit", str(num), "--repo", repo, "--base", target_branch],
+                      check=True,
+                  )
+
+              # Attempt immediate squash-merge; fall back to --auto if checks need to finish on new base.
+              print(f"Merging validated PR #{num} into {target_branch}...")
+              merge = subprocess.run(
+                  ["gh", "pr", "merge", str(num), "--repo", repo, "--squash"],
+                  capture_output=True,
+                  text=True,
+              )
+              if merge.returncode == 0:
+                  print(f"PR #{num} merged successfully.")
+              else:
+                  print(f"Immediate merge deferred ({merge.stderr.strip()}); enabling auto-merge...")
+                  subprocess.run(
+                      ["gh", "pr", "merge", str(num), "--repo", repo, "--squash", "--auto"],
+                      check=True,
+                  )
+          PY

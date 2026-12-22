@@ -1,0 +1,127 @@
+name: Build Community Index
+
+on:
+  push:
+    branches:
+      - "user/*"
+    paths:
+      - "assets/**"
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "GitHub username whose user/<username> branch should be indexed"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: build-index
+  cancel-in-progress: false
+
+jobs:
+  build-index:
+    name: Update index.json for user branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine target username and branch
+        id: target
+        env:
+          INPUT_USER: ${{ inputs.username }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_USER" ]; then
+            USER_NAME="$INPUT_USER"
+            USER_BRANCH="user/$INPUT_USER"
+          else
+            USER_BRANCH="$REF_NAME"
+            USER_NAME="${REF_NAME#user/}"
+          fi
+          echo "username=$USER_NAME" >> "$GITHUB_OUTPUT"
+          echo "branch=$USER_BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout master (index & tooling)
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: master_tree
+          token: ${{ secrets.INDEX_BOT_TOKEN || github.token }}
+
+      - name: Checkout user branch assets
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.branch }}
+          path: user_tree
+          token: ${{ secrets.INDEX_BOT_TOKEN || github.token }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate user shard and merged index.json
+        env:
+          TARGET_USER: ${{ steps.target.outputs.username }}
+          TARGET_BRANCH: ${{ steps.target.outputs.branch }}
+        run: |
+          python3 master_tree/tools/generate_index.py update-user \
+            --assets-root user_tree/assets \
+            --username "$TARGET_USER" \
+            --branch "$TARGET_BRANCH" \
+            --indexes-dir master_tree/indexes
+
+          python3 master_tree/tools/generate_index.py merge \
+            --indexes-dir master_tree/indexes \
+            --output master_tree/index.json
+
+      - name: Validate generated index files
+        run: |
+          cd master_tree
+          git status --porcelain index.json indexes/ | awk '{print $1 "\t" $2}' > ../index_changes.tsv
+          if [ -s ../index_changes.tsv ]; then
+            python3 tools/validate_contribution.py \
+              --repo-root . \
+              --validate-index-pr \
+              --changed-files-file ../index_changes.tsv \
+              --summary-file "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No index changes detected."
+          fi
+
+      - name: Publish index update PR to master
+        env:
+          GH_TOKEN: ${{ secrets.INDEX_BOT_TOKEN || github.token }}
+          TARGET_USER: ${{ steps.target.outputs.username }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd master_tree
+          if [ -z "$(git status --porcelain index.json indexes/)" ]; then
+            echo "Index already up to date."
+            exit 0
+          fi
+
+          BOT_BRANCH="bot/index-${TARGET_USER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BOT_BRANCH"
+          git add index.json indexes/
+          git commit -m "chore(index): update catalog for ${TARGET_USER}"
+          git push --force origin "$BOT_BRANCH"
+
+          EXISTING_PR="$(gh pr list --repo "$REPO" --head "$BOT_BRANCH" --base master --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$EXISTING_PR" ]; then
+            PR_URL="$(gh pr create \
+              --repo "$REPO" \
+              --base master \
+              --head "$BOT_BRANCH" \
+              --title "chore(index): update catalog for ${TARGET_USER}" \
+              --body "Automated catalog index update for \`user/${TARGET_USER}\`.")"
+            echo "Created PR: $PR_URL"
+            gh pr merge "$PR_URL" --repo "$REPO" --squash --auto || true
+          else
+            echo "Updated existing PR #$EXISTING_PR"
+            gh pr merge "$EXISTING_PR" --repo "$REPO" --squash --auto || true
+          fi
