@@ -1,0 +1,14 @@
+{
+  "name": "Bar Stool",
+  "description": "High seat anchor (0.68m) for seated height-compensated Contact IK.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "furniture",
+    "stool",
+    "seat",
+    "ik"
+  ],
+  "min_app_version": "1.0.0"
+}
