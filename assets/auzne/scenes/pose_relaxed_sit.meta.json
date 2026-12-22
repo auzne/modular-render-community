@@ -1,0 +1,14 @@
+{
+  "name": "Relaxed Seated Conversation",
+  "description": "Seated idle posture paired with a Relaxed expression, gentle auto-blink, and Camera eye contact.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "pose",
+    "sit",
+    "seated",
+    "relaxed",
+    "chair"
+  ],
+  "min_app_version": "1.0.0"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Hero Orbit Showcase",
+  "description": "Smooth 4s cinematic orbit around the active character\u0027s chest at 42\u00B0 FOV with subtle depth-of-field.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "camera",
+    "orbit",
+    "hero",
+    "showcase",
+    "dof"
+  ],
+  "min_app_version": "1.0.0"
+}
