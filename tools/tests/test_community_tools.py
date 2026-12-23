@@ -236,6 +236,104 @@ class CommunityIndexGeneratorTests(unittest.TestCase):
             )
             self.assertTrue(idx_res.ok, f"Unexpected index validation errors: {idx_res.errors}")
 
+    def test_expanded_categories_profile_and_authors_summary(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            assets_root = tmp_path / "user_assets"
+            indexes_dir = tmp_path / "master" / "indexes"
+            index_out = tmp_path / "master" / "index.json"
+
+            # Profile + expanded categories
+            prof = assets_root / "alice/profile.json"
+            prof.parent.mkdir(parents=True, exist_ok=True)
+            prof.write_text(json.dumps({"display_name": "Alice Studio", "bio": "3D artist"}), encoding="utf-8")
+
+            prefab = assets_root / "alice/prefabs/studio.mrprefab.json"
+            prefab.parent.mkdir(parents=True, exist_ok=True)
+            prefab.write_text(json.dumps({"prefab_id": "s1", "name": "Studio", "kind": "SceneLayout"}), encoding="utf-8")
+
+            prop = assets_root / "alice/props/chair.mrprefab.json"
+            prop.parent.mkdir(parents=True, exist_ok=True)
+            prop.write_text(json.dumps({"prefab_id": "p1", "name": "Chair", "kind": "SceneLayout"}), encoding="utf-8")
+
+            shader = assets_root / "alice/shaders/rim.gdshader"
+            shader.parent.mkdir(parents=True, exist_ok=True)
+            shader.write_text("shader_type spatial;\nvoid fragment() {}\n", encoding="utf-8")
+
+            lut = assets_root / "alice/luts/warm.cube"
+            lut.parent.mkdir(parents=True, exist_ok=True)
+            lut.write_text("LUT_1D_SIZE 2\n0 0 0\n1 1 1\n", encoding="utf-8")
+
+            theme = assets_root / "alice/themes/midnight.mrtheme.json"
+            theme.parent.mkdir(parents=True, exist_ok=True)
+            theme.write_text(json.dumps({"id": "midnight", "name": "Midnight"}), encoding="utf-8")
+
+            hdr = assets_root / "alice/skyboxes/sunset.hdr"
+            hdr.parent.mkdir(parents=True, exist_ok=True)
+            hdr.write_bytes(b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n")
+
+            wav = assets_root / "alice/audio/hello.wav"
+            wav.parent.mkdir(parents=True, exist_ok=True)
+            wav.write_bytes(b"RIFF\x24\x00\x00\x00WAVEfmt ")
+
+            entries = [
+                ("A", "assets/alice/profile.json"),
+                ("A", "assets/alice/prefabs/studio.mrprefab.json"),
+                ("A", "assets/alice/props/chair.mrprefab.json"),
+                ("A", "assets/alice/shaders/rim.gdshader"),
+                ("A", "assets/alice/luts/warm.cube"),
+                ("A", "assets/alice/themes/midnight.mrtheme.json"),
+                ("A", "assets/alice/skyboxes/sunset.hdr"),
+                ("A", "assets/alice/audio/hello.wav"),
+            ]
+            # Validate relative to a repo root containing assets/
+            repo_mock = tmp_path / "repo_mock"
+            os.symlink(assets_root, repo_mock / "assets") if False else None
+            # Copy into repo_mock/assets without symlinks so validator symlink check stays happy
+            import shutil
+            shutil.copytree(assets_root, repo_mock / "assets")
+            val_res = vc.validate_contribution(repo_mock, "alice", entries)
+            self.assertTrue(val_res.ok, f"Unexpected validation errors: {val_res.errors}")
+
+            shard = generate_index.build_user_shard(
+                assets_root=assets_root,
+                username="alice",
+                branch="user/alice",
+                timestamp="2026-12-23T12:00:00Z",
+            )
+            self.assertEqual(shard["display_name"], "Alice Studio")
+            self.assertEqual(shard["item_count"], 7)
+            by_id = {it["id"]: it for it in shard["items"]}
+            self.assertEqual(by_id["alice/prefabs/studio"]["category"], "prefab")
+            self.assertEqual(by_id["alice/prefabs/studio"]["subcategory"], "scene_layout")
+            self.assertEqual(by_id["alice/props/chair"]["category"], "prop")
+            self.assertEqual(by_id["alice/props/chair"]["subcategory"], "furniture")
+            self.assertEqual(by_id["alice/shaders/rim"]["category"], "shader")
+            self.assertEqual(by_id["alice/luts/warm"]["category"], "lut")
+            self.assertEqual(by_id["alice/themes/midnight"]["category"], "theme")
+            self.assertEqual(by_id["alice/skyboxes/sunset"]["category"], "skybox")
+            self.assertEqual(by_id["alice/audio/hello"]["category"], "audio")
+
+            indexes_dir.mkdir(parents=True, exist_ok=True)
+            (indexes_dir / "alice.json").write_text(json.dumps(shard, indent=2), encoding="utf-8")
+            merged = generate_index.merge_shards(
+                indexes_dir=indexes_dir,
+                output_path=index_out,
+                timestamp="2026-12-23T12:00:00Z",
+            )
+            self.assertEqual(len(merged["authors"]), 1)
+            self.assertEqual(merged["authors"][0]["display_name"], "Alice Studio")
+            self.assertEqual(merged["authors"][0]["item_count"], 7)
+            self.assertIn("/master/indexes/alice.json", merged["authors"][0]["shard_url"])
+            self.assertEqual(merged["categories"]["prefab"], 1)
+            self.assertEqual(merged["categories"]["prop"], 1)
+
+            idx_res = vc.validate_index_pr(
+                tmp_path / "master",
+                [("M", "index.json"), ("A", "indexes/alice.json")],
+            )
+            self.assertTrue(idx_res.ok, f"Unexpected index validation errors: {idx_res.errors}")
+
 
 if __name__ == "__main__":
     unittest.main()
