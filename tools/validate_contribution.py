@@ -26,10 +26,22 @@ MAX_ZIP_UNCOMPRESSED_BYTES = 100 * 1024 * 1024  # 100 MB
 MAX_ZIP_COMPRESSION_RATIO = 20.0
 MIN_RATIO_CHECK_COMPRESSED_BYTES = 1024
 
-ALLOWED_CATEGORY_DIRS = frozenset({"packs", "models", "scenes", "animations"})
+ALLOWED_CATEGORY_DIRS = frozenset({
+    "packs", "models", "props", "animations", "scenes", "prefabs",
+    "shaders", "luts", "themes", "skyboxes", "audio",
+})
+
+VALID_INDEX_CATEGORIES = frozenset({
+    "pack", "model", "prop", "animation", "scene", "prefab",
+    "shader", "lut", "theme", "skybox", "audio",
+})
 
 # Compound extensions checked before single suffixes.
-COMPOUND_EXTENSIONS = (".mrprefab.json", ".mrpose.json", ".meta.json")
+COMPOUND_EXTENSIONS = (".mrprefab.json", ".mrpose.json", ".mrtheme.json", ".rhubarb.json", ".meta.json")
+
+ALLOWED_PROFILE_ROOT_FILES = frozenset({
+    "profile.json", "avatar.png", "avatar.jpg", "avatar.jpeg", "avatar.webp",
+})
 
 ALLOWED_EXTENSIONS_BY_CATEGORY: dict[str, frozenset[str]] = {
     "packs": frozenset({
@@ -39,12 +51,34 @@ ALLOWED_EXTENSIONS_BY_CATEGORY: dict[str, frozenset[str]] = {
         ".glb", ".gltf", ".vrm", ".fbx", ".pmx", ".pmd", ".dae",
         ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
     }),
-    "scenes": frozenset({
-        ".mrender", ".mrprefab.json", ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    "props": frozenset({
+        ".glb", ".gltf", ".fbx", ".pmx", ".pmd", ".dae", ".mrprefab.json",
+        ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
     }),
     "animations": frozenset({
         ".bvh", ".vmd", ".vpd", ".mrpose.json", ".mranim",
         ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    }),
+    "scenes": frozenset({
+        ".mrender", ".mrprefab.json", ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    }),
+    "prefabs": frozenset({
+        ".mrprefab.json", ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    }),
+    "shaders": frozenset({
+        ".gdshader", ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    }),
+    "luts": frozenset({
+        ".cube", ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    }),
+    "themes": frozenset({
+        ".mrtheme.json", ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    }),
+    "skyboxes": frozenset({
+        ".hdr", ".exr", ".meta.json", ".json", ".png", ".jpg", ".jpeg", ".webp", ".md",
+    }),
+    "audio": frozenset({
+        ".wav", ".ogg", ".mp3", ".flac", ".rhubarb.json", ".meta.json", ".json", ".md",
     }),
 }
 
@@ -157,7 +191,22 @@ def validate_magic_bytes(ext: str, data: bytes, label: str, errors: list[str]) -
     elif ext == ".webp":
         if len(header) < 12 or header[:4] != b"RIFF" or header[8:12] != b"WEBP":
             errors.append(f"{label}: invalid WebP signature.")
-    elif ext in (".json", ".meta.json", ".mrprefab.json", ".mrpose.json", ".gltf"):
+    elif ext == ".wav":
+        if len(header) < 12 or header[:4] != b"RIFF" or header[8:12] != b"WAVE":
+            errors.append(f"{label}: invalid WAV signature.")
+    elif ext == ".ogg":
+        if not header.startswith(b"OggS"):
+            errors.append(f"{label}: invalid OGG signature.")
+    elif ext == ".flac":
+        if not header.startswith(b"fLaC"):
+            errors.append(f"{label}: invalid FLAC signature.")
+    elif ext == ".exr":
+        if not header.startswith(b"\x76\x2f\x31\x01"):
+            errors.append(f"{label}: invalid OpenEXR signature.")
+    elif ext == ".hdr":
+        if not (header.startswith(b"#?RADIANCE") or header.startswith(b"#?RGBE")):
+            errors.append(f"{label}: invalid Radiance HDR header.")
+    elif ext in (".json", ".meta.json", ".mrprefab.json", ".mrpose.json", ".mrtheme.json", ".rhubarb.json", ".gltf"):
         if b"\x00" in data:
             errors.append(f"{label}: JSON file contains NUL bytes.")
             return
@@ -169,7 +218,7 @@ def validate_magic_bytes(ext: str, data: bytes, label: str, errors: list[str]) -
             return
         if ext == ".meta.json":
             validate_meta_json(parsed, label, errors)
-    elif ext in (".dae", ".bvh", ".md"):
+    elif ext in (".dae", ".bvh", ".md", ".gdshader", ".cube"):
         if b"\x00" in data:
             errors.append(f"{label}: text asset contains NUL bytes.")
             return
@@ -349,20 +398,25 @@ def validate_contribution(
 
         sub_path = rel_path[len(expected_prefix):]
         parts = sub_path.split("/")
-        if len(parts) < 2:
-            result.errors.append(
-                f"{rel_path}: files must be placed inside one of {sorted(ALLOWED_CATEGORY_DIRS)} "
-                f"under '{expected_prefix}'."
-            )
-            continue
+        is_profile_root_file = len(parts) == 1 and parts[0].lower() in ALLOWED_PROFILE_ROOT_FILES
 
-        category_dir = parts[0]
-        if category_dir not in ALLOWED_CATEGORY_DIRS:
-            result.errors.append(
-                f"{rel_path}: directory '{category_dir}' is not allowed. "
-                f"Use one of: {', '.join(sorted(ALLOWED_CATEGORY_DIRS))}."
-            )
-            continue
+        if not is_profile_root_file:
+            if len(parts) < 2:
+                result.errors.append(
+                    f"{rel_path}: files must be placed inside one of {sorted(ALLOWED_CATEGORY_DIRS)} "
+                    f"under '{expected_prefix}' (or be an optional profile.json / avatar image)."
+                )
+                continue
+
+            category_dir = parts[0]
+            if category_dir not in ALLOWED_CATEGORY_DIRS:
+                result.errors.append(
+                    f"{rel_path}: directory '{category_dir}' is not allowed. "
+                    f"Use one of: {', '.join(sorted(ALLOWED_CATEGORY_DIRS))}."
+                )
+                continue
+        else:
+            category_dir = "__profile__"
 
         result.checked_files.append(rel_path)
 
@@ -378,13 +432,14 @@ def validate_contribution(
             result.errors.append(f"{rel_path}: blocked executable/script extension '{single_ext or ext}'.")
             continue
 
-        allowed_exts = ALLOWED_EXTENSIONS_BY_CATEGORY[category_dir]
-        if ext not in allowed_exts:
-            result.errors.append(
-                f"{rel_path}: extension '{ext or '(none)'}' is not allowed in '{category_dir}/'. "
-                f"Allowed: {', '.join(sorted(allowed_exts))}."
-            )
-            continue
+        if not is_profile_root_file:
+            allowed_exts = ALLOWED_EXTENSIONS_BY_CATEGORY[category_dir]
+            if ext not in allowed_exts:
+                result.errors.append(
+                    f"{rel_path}: extension '{ext or '(none)'}' is not allowed in '{category_dir}/'. "
+                    f"Allowed: {', '.join(sorted(allowed_exts))}."
+                )
+                continue
 
         abs_path = repo_root / rel_path
         if abs_path.is_symlink():
@@ -410,7 +465,7 @@ def validate_contribution(
         result.total_bytes += size
 
         # Read file bytes for header/text validation (read full only for text/small files).
-        if ext in (".json", ".meta.json", ".mrprefab.json", ".mrpose.json", ".gltf", ".dae", ".bvh", ".vpd", ".md"):
+        if ext in (".json", ".meta.json", ".mrprefab.json", ".mrpose.json", ".mrtheme.json", ".rhubarb.json", ".gltf", ".dae", ".bvh", ".vpd", ".md", ".gdshader", ".cube"):
             data = abs_path.read_bytes()
         else:
             with abs_path.open("rb") as fh:
@@ -501,8 +556,16 @@ def validate_index_pr(repo_root: Path, changed_entries: Iterable[tuple[str, str]
             if not isinstance(dl, str) or not dl.startswith("https://"):
                 result.errors.append(f"{prefix} 'download_url' must be an https:// URL.")
 
-            if item.get("category") not in ("pack", "model", "scene", "animation"):
+            if item.get("category") not in VALID_INDEX_CATEGORIES:
                 result.errors.append(f"{prefix} invalid category '{item.get('category')}'.")
+
+        if is_root_index:
+            authors = doc.get("authors")
+            if authors is not None and not isinstance(authors, list):
+                result.errors.append(f"{rel_path}: 'authors' must be a JSON array when present.")
+            categories = doc.get("categories")
+            if categories is not None and not isinstance(categories, dict):
+                result.errors.append(f"{rel_path}: 'categories' must be a JSON object when present.")
 
     return result
 

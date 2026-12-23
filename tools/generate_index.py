@@ -20,15 +20,22 @@ from typing import Any
 SCHEMA_VERSION = 1
 DEFAULT_FEED_ID = "modular_render_official"
 DEFAULT_FEED_NAME = "Modular Render Community"
-DEFAULT_FEED_DESCRIPTION = "Official community-contributed packs, models, scenes, and animations for Modular Render."
+DEFAULT_FEED_DESCRIPTION = "Official community-contributed packs, models, props, animations, scenes, prefabs, shaders, LUTs, themes, skyboxes, and audio for Modular Render."
 DEFAULT_HOMEPAGE_URL = "https://github.com/auzne/modular-render-community"
 DEFAULT_RAW_BASE_URL = "https://raw.githubusercontent.com/auzne/modular-render-community"
 
 CATEGORY_MAP: dict[str, tuple[str, tuple[str, ...]]] = {
     "packs": ("pack", (".mrpack", ".mranim")),
     "models": ("model", (".glb", ".gltf", ".vrm", ".fbx", ".pmx", ".pmd", ".dae")),
-    "scenes": ("scene", (".mrender", ".mrprefab.json")),
+    "props": ("prop", (".glb", ".gltf", ".fbx", ".pmx", ".pmd", ".dae", ".mrprefab.json")),
     "animations": ("animation", (".bvh", ".vmd", ".vpd", ".mrpose.json", ".mranim")),
+    "scenes": ("scene", (".mrender", ".mrprefab.json")),
+    "prefabs": ("prefab", (".mrprefab.json",)),
+    "shaders": ("shader", (".gdshader",)),
+    "luts": ("lut", (".cube",)),
+    "themes": ("theme", (".mrtheme.json",)),
+    "skyboxes": ("skybox", (".hdr", ".exr")),
+    "audio": ("audio", (".wav", ".ogg", ".mp3", ".flac", ".rhubarb.json")),
 }
 
 THUMBNAIL_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
@@ -132,6 +139,73 @@ def collect_string_list(values: Any) -> list[str]:
     return out
 
 
+def read_user_profile(user_root: Path, branch: str, raw_base_url: str, username: str) -> dict[str, Any]:
+    profile_path = user_root / "profile.json"
+    data: dict[str, Any] = {}
+    if profile_path.is_file():
+        try:
+            parsed = json.loads(profile_path.read_text(encoding="utf-8-sig"))
+            if isinstance(parsed, dict):
+                data = parsed
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            pass
+
+    avatar_url: str | None = None
+    explicit_avatar = data.get("avatar")
+    candidates: list[Path] = []
+    if isinstance(explicit_avatar, str) and explicit_avatar.strip():
+        cand = (user_root / explicit_avatar.strip()).resolve()
+        try:
+            cand.relative_to(user_root.resolve())
+            candidates.append(cand)
+        except ValueError:
+            pass
+    for ext in THUMBNAIL_EXTENSIONS:
+        candidates.append(user_root / f"avatar{ext}")
+
+    for cand in candidates:
+        if cand.is_file() and cand.suffix.lower() in THUMBNAIL_EXTENSIONS:
+            rel = posixpath.join("assets", username, cand.relative_to(user_root).as_posix())
+            avatar_url = build_raw_url(raw_base_url, branch, rel)
+            break
+
+    display_name = data.get("display_name")
+    bio = data.get("bio")
+    homepage = data.get("homepage_url")
+    return {
+        "display_name": display_name.strip() if isinstance(display_name, str) and display_name.strip() else username,
+        "bio": bio.strip() if isinstance(bio, str) and bio.strip() else None,
+        "homepage_url": homepage.strip() if isinstance(homepage, str) and homepage.strip().startswith("https://") else None,
+        "avatar_url": avatar_url,
+    }
+
+
+def infer_subcategory(file_path: Path, ext: str, category_name: str, meta: dict[str, Any]) -> str | None:
+    explicit = meta.get("subcategory")
+    if isinstance(explicit, str) and explicit.strip():
+        return explicit.strip().lower()
+
+    if ext == ".mrprefab.json":
+        try:
+            doc = json.loads(file_path.read_text(encoding="utf-8-sig"))
+            if isinstance(doc, dict):
+                kind = str(doc.get("kind", "")).strip().lower()
+                if kind == "scenelayout":
+                    return "furniture" if category_name == "prop" else "scene_layout"
+                if kind == "shotpreset":
+                    return "shot_preset"
+                if kind == "characterposepreset":
+                    return "pose_preset"
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            pass
+    elif category_name == "prop":
+        return "mesh"
+    elif category_name == "theme":
+        return "workspace_theme"
+
+    return None
+
+
 def build_user_shard(
     assets_root: Path,
     username: str,
@@ -142,6 +216,12 @@ def build_user_shard(
     now = timestamp or utc_now_iso()
     user_root = assets_root / username
     items: list[dict[str, Any]] = []
+    profile = read_user_profile(user_root, branch, raw_base_url, username) if user_root.is_dir() else {
+        "display_name": username,
+        "bio": None,
+        "homepage_url": None,
+        "avatar_url": None,
+    }
 
     if user_root.is_dir():
         for category_dir, (category_name, primary_exts) in sorted(CATEGORY_MAP.items()):
@@ -202,10 +282,13 @@ def build_user_shard(
                     thumb_rel = posixpath.join("assets", username, thumb_path.relative_to(user_root).as_posix())
                     thumb_url = build_raw_url(raw_base_url, branch, thumb_rel)
 
+                subcategory = infer_subcategory(file_path, ext, category_name, meta)
+
                 item: dict[str, Any] = {
                     "id": f"{username}/{category_dir}/{rel_slug}",
                     "author": username,
                     "category": category_name,
+                    "subcategory": subcategory,
                     "name": name,
                     "description": description,
                     "version": version,
@@ -224,10 +307,24 @@ def build_user_shard(
 
     items.sort(key=lambda x: x["id"].lower())
 
+    category_counts: dict[str, int] = {}
+    total_size = 0
+    for it in items:
+        cat = str(it.get("category", ""))
+        category_counts[cat] = category_counts.get(cat, 0) + 1
+        total_size += int(it.get("size_bytes", 0))
+
     return {
         "schema_version": SCHEMA_VERSION,
         "author": username,
+        "display_name": profile["display_name"],
+        "bio": profile["bio"],
+        "homepage_url": profile["homepage_url"],
+        "avatar_url": profile["avatar_url"],
         "branch": branch,
+        "item_count": len(items),
+        "total_size_bytes": total_size,
+        "categories": dict(sorted(category_counts.items())),
         "updated_utc": now,
         "items": items,
     }
@@ -240,10 +337,13 @@ def merge_shards(
     name: str = DEFAULT_FEED_NAME,
     description: str = DEFAULT_FEED_DESCRIPTION,
     homepage_url: str = DEFAULT_HOMEPAGE_URL,
+    raw_base_url: str = DEFAULT_RAW_BASE_URL,
     timestamp: str | None = None,
 ) -> dict[str, Any]:
     now = timestamp or utc_now_iso()
     merged_items: list[dict[str, Any]] = []
+    authors: list[dict[str, Any]] = []
+    global_categories: dict[str, int] = {}
 
     if indexes_dir.is_dir():
         for shard_file in sorted(indexes_dir.glob("*.json")):
@@ -251,10 +351,35 @@ def merge_shards(
                 continue
             data = json.loads(shard_file.read_text(encoding="utf-8"))
             shard_items = data.get("items", [])
-            if isinstance(shard_items, list):
-                merged_items.extend(shard_items)
+            if not isinstance(shard_items, list) or not shard_items:
+                continue
+
+            merged_items.extend(shard_items)
+
+            author_cats: dict[str, int] = {}
+            author_bytes = 0
+            for it in shard_items:
+                cat = str(it.get("category", ""))
+                author_cats[cat] = author_cats.get(cat, 0) + 1
+                global_categories[cat] = global_categories.get(cat, 0) + 1
+                author_bytes += int(it.get("size_bytes", 0))
+
+            author_login = str(data.get("author") or shard_file.stem)
+            authors.append({
+                "author": author_login,
+                "display_name": str(data.get("display_name") or author_login),
+                "bio": data.get("bio"),
+                "homepage_url": data.get("homepage_url"),
+                "avatar_url": data.get("avatar_url"),
+                "item_count": len(shard_items),
+                "categories": dict(sorted(author_cats.items())),
+                "total_size_bytes": author_bytes,
+                "updated_utc": data.get("updated_utc") or now,
+                "shard_url": build_raw_url(raw_base_url, "master", f"indexes/{shard_file.name}"),
+            })
 
     merged_items.sort(key=lambda x: str(x.get("id", "")).lower())
+    authors.sort(key=lambda a: a["author"].lower())
 
     catalog = {
         "schema_version": SCHEMA_VERSION,
@@ -263,6 +388,8 @@ def merge_shards(
         "description": description,
         "homepage_url": homepage_url,
         "updated_utc": now,
+        "categories": dict(sorted(global_categories.items())),
+        "authors": authors,
         "items": merged_items,
     }
 
