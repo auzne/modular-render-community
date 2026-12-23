@@ -240,7 +240,7 @@ def validate_meta_json(parsed: object, label: str, errors: list[str]) -> None:
         if str_field in parsed and parsed[str_field] is not None and not isinstance(parsed[str_field], str):
             errors.append(f"{label}: field '{str_field}' must be a string.")
 
-    for list_field in ("tags", "body_types"):
+    for list_field in ("tags", "body_types", "dependencies"):
         if list_field in parsed and parsed[list_field] is not None:
             val = parsed[list_field]
             if not isinstance(val, list) or not all(isinstance(x, str) for x in val):
@@ -558,6 +558,10 @@ def validate_index_pr(repo_root: Path, changed_entries: Iterable[tuple[str, str]
 
             if item.get("category") not in VALID_INDEX_CATEGORIES:
                 result.errors.append(f"{prefix} invalid category '{item.get('category')}'.")
+
+            deps = item.get("dependencies")
+            if deps is not None and (not isinstance(deps, list) or not all(isinstance(d, str) for d in deps)):
+                result.errors.append(f"{prefix} 'dependencies' must be an array of strings when present.")
 
         if is_root_index:
             authors = doc.get("authors")

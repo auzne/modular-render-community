@@ -206,6 +206,53 @@ def infer_subcategory(file_path: Path, ext: str, category_name: str, meta: dict[
     return None
 
 
+def infer_referenced_pack_ids(file_path: Path, ext: str) -> list[str]:
+    """Inspect .mrender and .mrprefab.json files to auto-detect referenced pack_ids."""
+    found: set[str] = set()
+
+    def add_pack_from_anim_id(anim_id: Any) -> None:
+        if isinstance(anim_id, str) and "/" in anim_id:
+            prefix = anim_id.split("/", 1)[0].strip()
+            if prefix:
+                found.add(prefix)
+
+    def walk_for_pack_refs(obj: Any) -> None:
+        if isinstance(obj, dict):
+            pid = obj.get("pack_id") or obj.get("PackId")
+            if isinstance(pid, str) and pid.strip():
+                found.add(pid.strip())
+            add_pack_from_anim_id(obj.get("animation_id") or obj.get("AnimationId"))
+            for v in obj.values():
+                walk_for_pack_refs(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk_for_pack_refs(v)
+
+    if ext == ".mrender":
+        try:
+            with zipfile.ZipFile(file_path, "r") as zf:
+                for cand in ("package_manifest.json", "project.json"):
+                    if cand in zf.namelist():
+                        data = json.loads(zf.read(cand).decode("utf-8-sig"))
+                        if isinstance(data, dict):
+                            for rp in data.get("referenced_packs", []) or []:
+                                if isinstance(rp, dict) and isinstance(rp.get("pack_id"), str):
+                                    found.add(rp["pack_id"].strip())
+                                elif isinstance(rp, str) and rp.strip():
+                                    found.add(rp.strip())
+                            walk_for_pack_refs(data)
+        except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, KeyError):
+            pass
+    elif ext == ".mrprefab.json":
+        try:
+            data = json.loads(file_path.read_text(encoding="utf-8-sig"))
+            walk_for_pack_refs(data)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            pass
+
+    return sorted(p for p in found if p)
+
+
 def build_user_shard(
     assets_root: Path,
     username: str,
@@ -283,6 +330,9 @@ def build_user_shard(
                     thumb_url = build_raw_url(raw_base_url, branch, thumb_rel)
 
                 subcategory = infer_subcategory(file_path, ext, category_name, meta)
+                explicit_deps = collect_string_list(meta.get("dependencies")) or collect_string_list(manifest.get("dependencies"))
+                inferred_packs = [] if explicit_deps else infer_referenced_pack_ids(file_path, ext)
+                pack_id = manifest.get("pack_id").strip() if isinstance(manifest.get("pack_id"), str) and manifest["pack_id"].strip() else None
 
                 item: dict[str, Any] = {
                     "id": f"{username}/{category_dir}/{rel_slug}",
@@ -296,6 +346,7 @@ def build_user_shard(
                     "format": ext.lstrip("."),
                     "tags": tags,
                     "body_types": body_types,
+                    "dependencies": explicit_deps,
                     "download_url": build_raw_url(raw_base_url, branch, rel_repo_path),
                     "sha256": sha256_file(file_path),
                     "size_bytes": file_path.stat().st_size,
@@ -303,6 +354,10 @@ def build_user_shard(
                     "updated_utc": now,
                     "min_app_version": min_app_version,
                 }
+                if pack_id:
+                    item["pack_id"] = pack_id
+                if inferred_packs:
+                    item["_inferred_pack_ids"] = inferred_packs
                 items.append(item)
 
     items.sort(key=lambda x: x["id"].lower())
@@ -381,6 +436,26 @@ def merge_shards(
     merged_items.sort(key=lambda x: str(x.get("id", "")).lower())
     authors.sort(key=lambda a: a["author"].lower())
 
+    # Resolve inferred pack_ids to canonical catalog item IDs across all shards.
+    pack_id_to_item_id: dict[str, str] = {}
+    for it in merged_items:
+        pid = it.get("pack_id")
+        if isinstance(pid, str) and pid.strip():
+            pack_id_to_item_id.setdefault(pid.strip(), str(it["id"]))
+
+    cleaned_items: list[dict[str, Any]] = []
+    for it in merged_items:
+        item_copy = dict(it)
+        inferred = item_copy.pop("_inferred_pack_ids", None)
+        deps = list(item_copy.get("dependencies") or [])
+        if isinstance(inferred, list):
+            for pid in inferred:
+                resolved = pack_id_to_item_id.get(str(pid))
+                if resolved and resolved != item_copy["id"] and resolved not in deps:
+                    deps.append(resolved)
+        item_copy["dependencies"] = sorted(set(deps))
+        cleaned_items.append(item_copy)
+
     catalog = {
         "schema_version": SCHEMA_VERSION,
         "feed_id": feed_id,
@@ -390,7 +465,7 @@ def merge_shards(
         "updated_utc": now,
         "categories": dict(sorted(global_categories.items())),
         "authors": authors,
-        "items": merged_items,
+        "items": cleaned_items,
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

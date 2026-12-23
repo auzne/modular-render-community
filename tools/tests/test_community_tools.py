@@ -334,6 +334,40 @@ class CommunityIndexGeneratorTests(unittest.TestCase):
             )
             self.assertTrue(idx_res.ok, f"Unexpected index validation errors: {idx_res.errors}")
 
+    def test_auto_infers_pack_dependencies_for_scenes_and_prefabs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            assets_root = tmp_path / "user_assets"
+            indexes_dir = tmp_path / "master" / "indexes"
+            index_out = tmp_path / "master" / "index.json"
+
+            make_valid_mrpack(assets_root / "alice/packs/starter.mrpack", pack_id="builtin_starter", version="1.0.0")
+            demo = assets_root / "alice/scenes/demo.mrender"
+            demo.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(demo, "w") as zf:
+                zf.writestr("project.json", json.dumps({
+                    "character_tracks": [{"pack_id": "builtin_starter"}]
+                }))
+
+            pose = assets_root / "alice/prefabs/wave.mrprefab.json"
+            pose.parent.mkdir(parents=True, exist_ok=True)
+            pose.write_text(json.dumps({
+                "prefab_id": "wave",
+                "name": "Wave",
+                "kind": "CharacterPosePreset",
+                "character_pose": {"animation_id": "builtin_starter/emote:wave_hello"},
+            }), encoding="utf-8")
+
+            shard = generate_index.build_user_shard(assets_root, "alice", "user/alice", timestamp="2026-12-23T12:00:00Z")
+            indexes_dir.mkdir(parents=True, exist_ok=True)
+            (indexes_dir / "alice.json").write_text(json.dumps(shard, indent=2), encoding="utf-8")
+            merged = generate_index.merge_shards(indexes_dir, index_out, timestamp="2026-12-23T12:00:00Z")
+            by_id = {it["id"]: it for it in merged["items"]}
+
+            self.assertEqual(by_id["alice/scenes/demo"]["dependencies"], ["alice/packs/starter"])
+            self.assertEqual(by_id["alice/prefabs/wave"]["dependencies"], ["alice/packs/starter"])
+            self.assertNotIn("_inferred_pack_ids", by_id["alice/scenes/demo"])
+
 
 if __name__ == "__main__":
     unittest.main()
