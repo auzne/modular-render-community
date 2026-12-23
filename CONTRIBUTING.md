@@ -9,10 +9,18 @@ Thank you for sharing your assets with the Modular Render community!
    ```text
    assets/
    └── <your-github-username>/
+       ├── profile.json  # optional creator display name, bio, homepage, avatar
        ├── packs/        # .mrpack, .mranim
        ├── models/       # .glb, .gltf, .vrm, .fbx, .pmx, .pmd, .dae
-       ├── scenes/       # .mrender, .mrprefab.json
-       └── animations/   # .bvh, .vmd, .vpd, .mrpose.json, .mranim
+       ├── props/        # .glb, .gltf, .fbx, .pmx, .pmd, .dae, .mrprefab.json
+       ├── animations/   # .bvh, .vmd, .vpd, .mrpose.json, .mranim
+       ├── scenes/       # .mrender
+       ├── prefabs/      # .mrprefab.json (scene layouts, shot presets, pose presets)
+       ├── shaders/      # .gdshader
+       ├── luts/         # .cube
+       ├── themes/       # .mrtheme.json
+       ├── skyboxes/     # .hdr, .exr
+       └── audio/        # .wav, .ogg, .mp3, .flac, .rhubarb.json
    ```
    Optional companion files allowed in any of the 4 folders:
    - Thumbnails: `<asset-name>.png`, `.jpg`, `.jpeg`, or `.webp`
