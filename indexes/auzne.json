@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "author": "auzne",
   "display_name": "auzne",
   "bio": null,
@@ -7,6 +7,7 @@
   "avatar_url": null,
   "branch": "user/auzne",
   "item_count": 23,
+  "nsfw_count": 0,
   "total_size_bytes": 489444,
   "categories": {
     "pack": 2,
@@ -14,7 +15,7 @@
     "prop": 7,
     "scene": 1
   },
-  "updated_utc": "2026-12-23T12:21:09Z",
+  "updated_utc": "2026-12-24T23:13:40Z",
   "items": [
     {
       "id": "auzne/packs/starter-humanoid",
@@ -41,6 +42,8 @@
       "body_types": [
         "humanoid"
       ],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/packs/starter-humanoid.mrpack",
       "sha256": "ee22a122cc77cc338a78a7e4d0377db2593fc78b01979d4b77ced5d7a085513c",
@@ -83,6 +86,8 @@
         "thinking"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/packs/studio-expressive.mrpack",
       "sha256": "fae437a09234daf243736bcfff1d1a6f685dd373491f45a5f909320335dd3409",
@@ -111,6 +116,8 @@
         "pool"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/anime_reflection.mrprefab.json",
       "sha256": "e5eae3078ea93246b2202ead4a83781e380969ba2b83d67aa2f2cf2c422950a8",
@@ -137,6 +144,8 @@
         "interior"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/bedroom_set.mrprefab.json",
       "sha256": "2d0afd98795c1fffeb601c4ff12fa3c24a27a3bf06da77453d420cd7ccb454a0",
@@ -164,6 +173,8 @@
         "furniture"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/cozy_lounge.mrprefab.json",
       "sha256": "5cd914e6fa46fb4351b34a3556210acf76a0504289709a17d3269e25670ace6b",
@@ -190,6 +201,8 @@
         "orbit"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/noir_stage.mrprefab.json",
       "sha256": "3cf3f95948281834d6beab4be22ffbb83f9bced7a6321256ba8f07057e562c56",
@@ -216,6 +229,8 @@
         "emote"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/pose_celebrate.mrprefab.json",
       "sha256": "7cf82862a67c9b7a80fdb814464325a5722115cc5ddbd5111f7f91aa45ab93ba",
@@ -245,6 +260,8 @@
         "camera-gaze"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/pose_friendly_greeting.mrprefab.json",
       "sha256": "5ea55836f1bde250974f5a14fe56086808915b11008d1ad01a30f8cb08393c19",
@@ -274,6 +291,8 @@
         "expressive"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/pose_ponder.mrprefab.json",
       "sha256": "34ebd36f7468600b519ec43e0539e9da5f3091a171a45cfe05e3c4e9d591c3dc",
@@ -303,6 +322,8 @@
         "chair"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/pose_relaxed_sit.mrprefab.json",
       "sha256": "06854125a1b6529b5895b8ed4fb9c27753e64f1e650dec599d9d74481cc21849",
@@ -332,6 +353,8 @@
         "cinematic"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/shot_crane_dolly.mrprefab.json",
       "sha256": "a2764b7d58002fa6589398623eaa26bb495017a4a58589919ffb9ed1e8ed17d2",
@@ -358,6 +381,8 @@
         "dof"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/shot_hero_orbit.mrprefab.json",
       "sha256": "8be3e42e4cce962a990373a9556ce64ce7c54a25ff2f383634e0ac5bd3174412",
@@ -383,6 +408,8 @@
         "over-the-shoulder"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/shot_ots_dialogue.mrprefab.json",
       "sha256": "191ecfe38c1651ff148e0c7916895f4b2aba28b8bd4047220fe7fa2c81397114",
@@ -410,6 +437,8 @@
         "dof"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/shot_portrait_closeup.mrprefab.json",
       "sha256": "665ff1409ceeba41fa34dc24dbba18d2d51f2f9114ffd2314db26800fdfe15f6",
@@ -436,6 +465,8 @@
         "pbr"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/prefabs/studio_3pt.mrprefab.json",
       "sha256": "547d8e93447a09534dbd7e34bbcf35d6943efb55f375ac74443ab5d9967a8547",
@@ -462,6 +493,8 @@
         "ik"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_bar_stool.mrprefab.json",
       "sha256": "49ca443dc882ba28254548464188bbc45a57d887955065da8854f10217d07e45",
@@ -487,6 +520,8 @@
         "anchor"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_doorway.mrprefab.json",
       "sha256": "3d5a80014dae594e27b4f7d591a45b809054c04c4899b28854ba5eaf8e17f11a",
@@ -512,6 +547,8 @@
         "deformable"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_floor_cushion.mrprefab.json",
       "sha256": "eecf636cf0ce22eba9c41da9abe682969c9b5f6693c5063044d39e338cf95886",
@@ -537,6 +574,8 @@
         "deformable"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_studio_bed.mrprefab.json",
       "sha256": "0ecb51665bdfd451c937322c30e2f8ab3ed7284db903d4682fd34033a0146a92",
@@ -563,6 +602,8 @@
         "ik"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_studio_chair.mrprefab.json",
       "sha256": "b35297a898a5df0ba2aec75089cd6302f61947ac9ba3015af31d267f7c05c7bf",
@@ -589,6 +630,8 @@
         "seat"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_studio_couch.mrprefab.json",
       "sha256": "ba439bda464cc70e38a3659aa57fa13055151378b2c99fc27bb185430fda625b",
@@ -614,6 +657,8 @@
         "anchor"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_studio_table.mrprefab.json",
       "sha256": "918db0f20bf365fd4ceaa5da9a483b09cb9b7667d4b35cc8ac5930f65a94b6ad",
@@ -640,6 +685,8 @@
         "cc0"
       ],
       "body_types": [],
+      "nsfw": false,
+      "content_warnings": [],
       "dependencies": [],
       "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/scenes/starter_demo.mrender",
       "sha256": "0e3b3c50f22be41463bfde8d3d55dd24e939b0f88e5c627169edd6d72452ddd5",
