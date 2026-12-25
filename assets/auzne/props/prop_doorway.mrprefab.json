@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "prefab_id": "community_prop_doorway",
+  "name": "Doorway",
+  "description": "Door frame \u002B handle interaction anchor.",
+  "kind": "scene_layout",
+  "category": "Props",
+  "tags": [
+    "prop",
+    "architecture",
+    "door",
+    "anchor"
+  ],
+  "created_utc": "2026-12-22T23:04:28.1223773Z",
+  "scene_layout": {
+    "include_environment": false,
+    "include_lights": false,
+    "lights": [],
+    "include_camera": false,
+    "camera_shots": [],
+    "include_props": true,
+    "props": [
+      {
+        "prop_id": "prop_doorway",
+        "display_name": "Doorway",
+        "kind": "door",
+        "transform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "Length": 0
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.46,
+          "g": 0.36,
+          "b": 0.28,
+          "a": 1
+        },
+        "visible": true,
+        "anchors": [
+          {
+            "anchor_id": "handle_front",
+            "label": "Door Front",
+            "local_position": {
+              "x": 0,
+              "y": 0,
+              "z": 0.55,
+              "Length": 0.55
+            },
+            "local_yaw_degrees": 180
+          }
+        ],
+        "transform_cues": [],
+        "path_splines": []
+      }
+    ],
+    "include_sceneries": false,
+    "sceneries": [],
+    "include_environment_shaders": false,
+    "environment_shaders": []
+  }
+}

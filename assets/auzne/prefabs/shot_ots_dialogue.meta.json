@@ -1,0 +1,13 @@
+{
+  "name": "Over-the-Shoulder Dialogue",
+  "description": "3s Over-the-Shoulder framing aligned to Right-Third for conversational two-shots with a 40\u00B0 lens.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "camera",
+    "dialogue",
+    "ots",
+    "over-the-shoulder"
+  ],
+  "min_app_version": "1.0.0"
+}

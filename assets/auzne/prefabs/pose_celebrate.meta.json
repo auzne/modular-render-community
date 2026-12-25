@@ -1,0 +1,14 @@
+{
+  "name": "Celebration Cheer",
+  "description": "Energetic celebratory cheer animation paired with a joyful Happy expression and Camera eye contact.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "pose",
+    "cheer",
+    "celebrate",
+    "happy",
+    "emote"
+  ],
+  "min_app_version": "1.0.0"
+}

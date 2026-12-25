@@ -1,0 +1,14 @@
+{
+  "name": "Sweeping Crane Dolly",
+  "description": "4s 3D curved crane/dolly path sweeping from a low front-left angle up to a high sweeping right vista while tracking the active character.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "camera",
+    "dolly",
+    "crane",
+    "spline",
+    "cinematic"
+  ],
+  "min_app_version": "1.0.0"
+}

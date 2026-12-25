@@ -1,0 +1,13 @@
+{
+  "name": "Floor Cushion",
+  "description": "Plush memory-foam floor cushion deforming under character weight and proximity.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "furniture",
+    "cushion",
+    "deformable"
+  ],
+  "min_app_version": "1.0.0"
+}

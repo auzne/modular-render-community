@@ -1,0 +1,14 @@
+{
+  "name": "Studio Couch",
+  "description": "Deformable 2-seater sofa with dual seat anchors and weight-driven cushion indentation.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "furniture",
+    "couch",
+    "deformable",
+    "seat"
+  ],
+  "min_app_version": "1.0.0"
+}

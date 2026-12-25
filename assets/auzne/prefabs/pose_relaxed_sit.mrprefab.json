@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "prefab_id": "builtin_prefab_pose_relaxed_sit",
+  "name": "Relaxed Seated Conversation",
+  "description": "Seated idle posture paired with a Relaxed expression, gentle auto-blink, and Camera eye contact.",
+  "kind": "character_pose_preset",
+  "category": "Character Poses",
+  "tags": [
+    "pose",
+    "sit",
+    "seated",
+    "relaxed",
+    "chair"
+  ],
+  "created_utc": "2026-12-22T23:01:04.4054783Z",
+  "character_pose": {
+    "include_graph": true,
+    "animation_id": "builtin_starter/chair_sit:sit_idle",
+    "node_parameters": {
+      "speed": 1,
+      "duration_seconds": 4,
+      "mirror": false
+    },
+    "include_transform": false,
+    "include_expression": true,
+    "expression_settings": {
+      "default_expression": "relaxed",
+      "default_intensity": 0.75,
+      "auto_blink_enabled": true,
+      "blink_interval_seconds": 3.6,
+      "blink_duration_seconds": 0.15,
+      "blink_jitter": 0.35,
+      "blink_seed": 1337,
+      "default_look_at_mode": "camera",
+      "look_at_head_follow_weight": 0.3,
+      "look_at_eye_max_yaw_degrees": 24,
+      "look_at_eye_max_pitch_degrees": 16,
+      "look_at_head_max_yaw_degrees": 28,
+      "look_at_head_max_pitch_degrees": 18
+    },
+    "include_hidden_mesh_parts": false,
+    "hidden_mesh_parts": [],
+    "include_physics_settings": false
+  }
+}

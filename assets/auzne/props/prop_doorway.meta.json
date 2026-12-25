@@ -1,0 +1,13 @@
+{
+  "name": "Doorway",
+  "description": "Door frame \u002B handle interaction anchor.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "architecture",
+    "door",
+    "anchor"
+  ],
+  "min_app_version": "1.0.0"
+}

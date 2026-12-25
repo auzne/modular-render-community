@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "prefab_id": "builtin_prefab_cozy_lounge",
+  "name": "Cozy Lounge Interview",
+  "description": "Golden Hour Rim studio look with a deformable plush couch, accent chair, coffee table, warm practical lamp, softbox key light, and establishing \u002B over-the-shoulder shots.",
+  "kind": "scene_layout",
+  "category": "Interior",
+  "tags": [
+    "lounge",
+    "couch",
+    "chair",
+    "interview",
+    "golden-hour",
+    "furniture"
+  ],
+  "created_utc": "2026-12-22T23:01:04.4024299Z",
+  "scene_layout": {
+    "include_environment": true,
+    "environment_track": {
+      "track_id": "environment_main",
+      "default_preset": "golden_hour_rim",
+      "custom_skybox_enabled": true,
+      "custom_skybox_rotation_degrees": 0,
+      "custom_skybox_energy": 1,
+      "cues": [],
+      "post_fx": {
+        "lut_preset": "none",
+        "lut_intensity": 1,
+        "bloom_threshold": 0.95,
+        "vignette_intensity": 0,
+        "vignette_softness": 0.48,
+        "vignette_color": {
+          "r": 0.02,
+          "g": 0.02,
+          "b": 0.04,
+          "a": 1
+        },
+        "dof_blur_amount": 0.08,
+        "dof_transition_meters": 2.5,
+        "keyframes": []
+      }
+    },
+    "include_lights": true,
+    "lights": [
+      {
+        "light_id": "light_warm_lamp",
+        "display_name": "Warm Floor Lamp",
+        "kind": "point",
+        "enabled": true,
+        "transform": {
+          "position": {
+            "x": 1.9,
+            "y": 1.65,
+            "z": -0.7,
+            "Length": 2.6119914
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 1,
+          "g": 0.84,
+          "b": 0.62,
+          "a": 1
+        },
+        "energy": 2.8,
+        "range": 9,
+        "attenuation": 1,
+        "cast_shadows": true,
+        "shadow_radius": 0.15,
+        "spot_angle_degrees": 38,
+        "spot_attenuation": 1.25,
+        "area_width": 1.5,
+        "area_height": 1,
+        "transform_cues": [],
+        "cues": []
+      },
+      {
+        "light_id": "light_window_key",
+        "display_name": "Window Softbox",
+        "kind": "area",
+        "enabled": true,
+        "transform": {
+          "position": {
+            "x": -2.6,
+            "y": 2.4,
+            "z": 2.2,
+            "Length": 4.1665335
+          },
+          "pitch_degrees": -22,
+          "yaw_degrees": -46,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 1,
+          "g": 0.92,
+          "b": 0.8,
+          "a": 1
+        },
+        "energy": 3.4,
+        "range": 14,
+        "attenuation": 1,
+        "cast_shadows": true,
+        "shadow_radius": 0.45,
+        "spot_angle_degrees": 74,
+        "spot_attenuation": 0.85,
+        "area_width": 2.2,
+        "area_height": 1.6,
+        "transform_cues": [],
+        "cues": []
+      }
+    ],
+    "include_camera": true,
+    "camera_shots": [
+      {
+        "shot_id": "shot_lounge_wide",
+        "label": "Lounge Wide",
+        "start_time": 0,
+        "duration_seconds": 4,
+        "preset": "establishing_wide",
+        "target_bone": "chest",
+        "framing": "center",
+        "fov_degrees_override": 48,
+        "orbit_speed_degrees_per_second": 28,
+        "smoothing_seconds": 0.22,
+        "depth_of_field_enabled": false,
+        "keyframes": [],
+        "dolly_look_at_mode": "target_actor"
+      },
+      {
+        "shot_id": "shot_lounge_ots",
+        "label": "Interview OTS",
+        "start_time": 4,
+        "duration_seconds": 4,
+        "preset": "over_the_shoulder",
+        "target_bone": "head",
+        "framing": "right_third",
+        "fov_degrees_override": 40,
+        "orbit_speed_degrees_per_second": 28,
+        "smoothing_seconds": 0.22,
+        "depth_of_field_enabled": true,
+        "keyframes": [],
+        "dolly_look_at_mode": "target_actor"
+      }
+    ],
+    "include_props": true,
+    "props": [
+      {
+        "prop_id": "prop_lounge_couch",
+        "display_name": "Plush Lounge Couch",
+        "kind": "couch",
+        "transform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -1.15,
+            "Length": 1.15
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.32,
+          "g": 0.38,
+          "b": 0.48,
+          "a": 1
+        },
+        "visible": true,
+        "deformation": {
+          "enabled": true,
+          "preset": "plush_couch",
+          "mode": "auto",
+          "reference_weight_kg": 70,
+          "max_indent_depth_meters": 0.09,
+          "contact_radius_meters": 0.42,
+          "vertical_contact_range_meters": 0.55,
+          "firmness": 0.42,
+          "edge_bulge": 0.28,
+          "weight_influence": 1,
+          "deform_direction_local": {
+            "x": 0,
+            "y": -1,
+            "z": 0,
+            "Length": 1
+          },
+          "contact_zones": []
+        },
+        "anchors": [
+          {
+            "anchor_id": "seat_left",
+            "label": "Left Seat",
+            "local_position": {
+              "x": -0.42,
+              "y": 0,
+              "z": 0.08,
+              "Length": 0.42755115
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.44
+          },
+          {
+            "anchor_id": "seat_right",
+            "label": "Right Seat",
+            "local_position": {
+              "x": 0.42,
+              "y": 0,
+              "z": 0.08,
+              "Length": 0.42755115
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.44
+          }
+        ],
+        "transform_cues": [],
+        "path_splines": []
+      },
+      {
+        "prop_id": "prop_coffee_table",
+        "display_name": "Coffee Table",
+        "kind": "table",
+        "transform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0.35,
+            "Length": 0.35
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": 0,
+          "roll_degrees": 0,
+          "scale": 0.78
+        },
+        "color": {
+          "r": 0.52,
+          "g": 0.42,
+          "b": 0.34,
+          "a": 1
+        },
+        "visible": true,
+        "anchors": [
+          {
+            "anchor_id": "front",
+            "label": "Table Front",
+            "local_position": {
+              "x": 0,
+              "y": 0,
+              "z": 0.62,
+              "Length": 0.62
+            },
+            "local_yaw_degrees": 180
+          }
+        ],
+        "transform_cues": [],
+        "path_splines": []
+      },
+      {
+        "prop_id": "prop_accent_chair",
+        "display_name": "Accent Chair",
+        "kind": "chair",
+        "transform": {
+          "position": {
+            "x": 1.65,
+            "y": 0,
+            "z": 0.15,
+            "Length": 1.6568041
+          },
+          "pitch_degrees": 0,
+          "yaw_degrees": -58,
+          "roll_degrees": 0,
+          "scale": 1
+        },
+        "color": {
+          "r": 0.58,
+          "g": 0.4,
+          "b": 0.26,
+          "a": 1
+        },
+        "visible": true,
+        "anchors": [
+          {
+            "anchor_id": "seat",
+            "label": "Seat",
+            "local_position": {
+              "x": 0,
+              "y": 0,
+              "z": 0.04,
+              "Length": 0.04
+            },
+            "local_yaw_degrees": 0,
+            "seat_height_meters": 0.46
+          }
+        ],
+        "transform_cues": [],
+        "path_splines": []
+      }
+    ],
+    "include_sceneries": false,
+    "sceneries": [],
+    "include_environment_shaders": false,
+    "environment_shaders": []
+  }
+}
