@@ -6,16 +6,16 @@
   "homepage_url": null,
   "avatar_url": null,
   "branch": "user/auzne",
-  "item_count": 23,
-  "nsfw_count": 0,
-  "total_size_bytes": 489444,
+  "item_count": 24,
+  "nsfw_count": 1,
+  "total_size_bytes": 508236,
   "categories": {
     "pack": 2,
     "prefab": 13,
-    "prop": 7,
+    "prop": 8,
     "scene": 1
   },
-  "updated_utc": "2026-12-24T23:13:40Z",
+  "updated_utc": "2026-12-25T04:56:41Z",
   "items": [
     {
       "id": "auzne/packs/starter-humanoid",
@@ -501,6 +501,38 @@
       "size_bytes": 1597,
       "thumbnail_url": null,
       "updated_utc": "2026-12-23T12:21:09Z",
+      "min_app_version": "1.0.0"
+    },
+    {
+      "id": "auzne/props/prop_bloody_cleaver",
+      "author": "auzne",
+      "category": "prop",
+      "subcategory": "mesh",
+      "name": "Bloody Cleaver",
+      "description": "Stylized low-poly butcher cleaver lying in a pool of blood with splatter drops and a smeared blade. Mild gore made to test NSFW filtering. Hidden unless NSFW is enabled in Settings → Community.",
+      "version": "1.0.0",
+      "license": "CC0-1.0",
+      "format": "glb",
+      "tags": [
+        "prop",
+        "horror",
+        "gore",
+        "blood",
+        "crime-scene",
+        "low-poly"
+      ],
+      "body_types": [],
+      "nsfw": true,
+      "content_warnings": [
+        "gore",
+        "blood"
+      ],
+      "dependencies": [],
+      "download_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_bloody_cleaver.glb",
+      "sha256": "649182e6c9bd3ba5029544e773cf0b7fa518e94c5591989a484adad3fe9291cb",
+      "size_bytes": 18792,
+      "thumbnail_url": "https://raw.githubusercontent.com/auzne/modular-render-community/user/auzne/assets/auzne/props/prop_bloody_cleaver.png",
+      "updated_utc": "2026-12-25T04:56:41Z",
       "min_app_version": "1.0.0"
     },
     {
