@@ -17,12 +17,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 DEFAULT_FEED_ID = "modular_render_official"
 DEFAULT_FEED_NAME = "Modular Render Community"
 DEFAULT_FEED_DESCRIPTION = "Official community-contributed packs, models, props, animations, scenes, prefabs, shaders, LUTs, themes, skyboxes, and audio for Modular Render."
 DEFAULT_HOMEPAGE_URL = "https://github.com/auzne/modular-render-community"
+DEFAULT_GUIDELINES_URL = "https://github.com/auzne/modular-render-community/blob/master/COMMUNITY_GUIDELINES.md"
 DEFAULT_RAW_BASE_URL = "https://raw.githubusercontent.com/auzne/modular-render-community"
+
+NSFW_TRIGGER_TAGS = frozenset({"nsfw", "18+", "adult", "explicit"})
 
 CATEGORY_MAP: dict[str, tuple[str, tuple[str, ...]]] = {
     "packs": ("pack", (".mrpack", ".mranim")),
@@ -206,16 +209,70 @@ def infer_subcategory(file_path: Path, ext: str, category_name: str, meta: dict[
     return None
 
 
+def infer_referenced_pack_ids(file_path: Path, ext: str) -> list[str]:
+    """Inspect .mrender and .mrprefab.json files to auto-detect referenced pack_ids."""
+    found: set[str] = set()
+
+    def add_pack_from_anim_id(anim_id: Any) -> None:
+        if isinstance(anim_id, str) and "/" in anim_id:
+            prefix = anim_id.split("/", 1)[0].strip()
+            if prefix:
+                found.add(prefix)
+
+    def walk_for_pack_refs(obj: Any) -> None:
+        if isinstance(obj, dict):
+            pid = obj.get("pack_id") or obj.get("PackId")
+            if isinstance(pid, str) and pid.strip():
+                found.add(pid.strip())
+            add_pack_from_anim_id(obj.get("animation_id") or obj.get("AnimationId"))
+            for v in obj.values():
+                walk_for_pack_refs(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk_for_pack_refs(v)
+
+    if ext == ".mrender":
+        try:
+            with zipfile.ZipFile(file_path, "r") as zf:
+                for cand in ("package_manifest.json", "project.json"):
+                    if cand in zf.namelist():
+                        data = json.loads(zf.read(cand).decode("utf-8-sig"))
+                        if isinstance(data, dict):
+                            for rp in data.get("referenced_packs", []) or []:
+                                if isinstance(rp, dict) and isinstance(rp.get("pack_id"), str):
+                                    found.add(rp["pack_id"].strip())
+                                elif isinstance(rp, str) and rp.strip():
+                                    found.add(rp.strip())
+                            walk_for_pack_refs(data)
+        except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, KeyError):
+            pass
+    elif ext == ".mrprefab.json":
+        try:
+            data = json.loads(file_path.read_text(encoding="utf-8-sig"))
+            walk_for_pack_refs(data)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            pass
+
+    return sorted(p for p in found if p)
+
+
 def build_user_shard(
     assets_root: Path,
     username: str,
     branch: str,
     raw_base_url: str = DEFAULT_RAW_BASE_URL,
     timestamp: str | None = None,
+    previous_shard: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     now = timestamp or utc_now_iso()
     user_root = assets_root / username
     items: list[dict[str, Any]] = []
+
+    prev_by_id: dict[str, dict[str, Any]] = {}
+    if isinstance(previous_shard, dict):
+        for prev_item in previous_shard.get("items", []) or []:
+            if isinstance(prev_item, dict) and isinstance(prev_item.get("id"), str):
+                prev_by_id[prev_item["id"]] = prev_item
     profile = read_user_profile(user_root, branch, raw_base_url, username) if user_root.is_dir() else {
         "display_name": username,
         "bio": None,
@@ -283,9 +340,37 @@ def build_user_shard(
                     thumb_url = build_raw_url(raw_base_url, branch, thumb_rel)
 
                 subcategory = infer_subcategory(file_path, ext, category_name, meta)
+                explicit_deps = collect_string_list(meta.get("dependencies")) or collect_string_list(manifest.get("dependencies"))
+                inferred_packs = [] if explicit_deps else infer_referenced_pack_ids(file_path, ext)
+                pack_id = manifest.get("pack_id").strip() if isinstance(manifest.get("pack_id"), str) and manifest["pack_id"].strip() else None
+                content_warnings = collect_string_list(meta.get("content_warnings")) or collect_string_list(manifest.get("content_warnings"))
+                is_nsfw = bool(meta.get("nsfw") is True or manifest.get("nsfw") is True)
+                if not is_nsfw and any(t.lower() in NSFW_TRIGGER_TAGS for t in tags):
+                    is_nsfw = True
+
+                item_id = f"{username}/{category_dir}/{rel_slug}"
+                digest = sha256_file(file_path)
+                file_size = file_path.stat().st_size
+
+                # Preserve previous updated_utc when content & metadata are unchanged.
+                item_updated_utc = now
+                prev = prev_by_id.get(item_id)
+                if (
+                    prev is not None
+                    and prev.get("sha256") == digest
+                    and prev.get("version") == version
+                    and prev.get("name") == name
+                    and prev.get("description") == description
+                    and prev.get("license") == asset_license
+                    and bool(prev.get("nsfw", False)) == is_nsfw
+                    and (prev.get("tags") or []) == tags
+                    and isinstance(prev.get("updated_utc"), str)
+                    and prev["updated_utc"].strip()
+                ):
+                    item_updated_utc = prev["updated_utc"]
 
                 item: dict[str, Any] = {
-                    "id": f"{username}/{category_dir}/{rel_slug}",
+                    "id": item_id,
                     "author": username,
                     "category": category_name,
                     "subcategory": subcategory,
@@ -296,23 +381,33 @@ def build_user_shard(
                     "format": ext.lstrip("."),
                     "tags": tags,
                     "body_types": body_types,
+                    "nsfw": is_nsfw,
+                    "content_warnings": content_warnings,
+                    "dependencies": explicit_deps,
                     "download_url": build_raw_url(raw_base_url, branch, rel_repo_path),
-                    "sha256": sha256_file(file_path),
-                    "size_bytes": file_path.stat().st_size,
+                    "sha256": digest,
+                    "size_bytes": file_size,
                     "thumbnail_url": thumb_url,
-                    "updated_utc": now,
+                    "updated_utc": item_updated_utc,
                     "min_app_version": min_app_version,
                 }
+                if pack_id:
+                    item["pack_id"] = pack_id
+                if inferred_packs:
+                    item["_inferred_pack_ids"] = inferred_packs
                 items.append(item)
 
     items.sort(key=lambda x: x["id"].lower())
 
     category_counts: dict[str, int] = {}
     total_size = 0
+    nsfw_count = 0
     for it in items:
         cat = str(it.get("category", ""))
         category_counts[cat] = category_counts.get(cat, 0) + 1
         total_size += int(it.get("size_bytes", 0))
+        if it.get("nsfw") is True:
+            nsfw_count += 1
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -323,6 +418,7 @@ def build_user_shard(
         "avatar_url": profile["avatar_url"],
         "branch": branch,
         "item_count": len(items),
+        "nsfw_count": nsfw_count,
         "total_size_bytes": total_size,
         "categories": dict(sorted(category_counts.items())),
         "updated_utc": now,
@@ -358,11 +454,14 @@ def merge_shards(
 
             author_cats: dict[str, int] = {}
             author_bytes = 0
+            author_nsfw = 0
             for it in shard_items:
                 cat = str(it.get("category", ""))
                 author_cats[cat] = author_cats.get(cat, 0) + 1
                 global_categories[cat] = global_categories.get(cat, 0) + 1
                 author_bytes += int(it.get("size_bytes", 0))
+                if it.get("nsfw") is True:
+                    author_nsfw += 1
 
             author_login = str(data.get("author") or shard_file.stem)
             authors.append({
@@ -372,6 +471,7 @@ def merge_shards(
                 "homepage_url": data.get("homepage_url"),
                 "avatar_url": data.get("avatar_url"),
                 "item_count": len(shard_items),
+                "nsfw_count": author_nsfw,
                 "categories": dict(sorted(author_cats.items())),
                 "total_size_bytes": author_bytes,
                 "updated_utc": data.get("updated_utc") or now,
@@ -381,16 +481,46 @@ def merge_shards(
     merged_items.sort(key=lambda x: str(x.get("id", "")).lower())
     authors.sort(key=lambda a: a["author"].lower())
 
+    # Resolve inferred pack_ids to canonical catalog item IDs across all shards.
+    pack_id_to_item_id: dict[str, str] = {}
+    for it in merged_items:
+        pid = it.get("pack_id")
+        if isinstance(pid, str) and pid.strip():
+            pack_id_to_item_id.setdefault(pid.strip(), str(it["id"]))
+
+    cleaned_items: list[dict[str, Any]] = []
+    for it in merged_items:
+        item_copy = dict(it)
+        inferred = item_copy.pop("_inferred_pack_ids", None)
+        deps = list(item_copy.get("dependencies") or [])
+        if isinstance(inferred, list):
+            for pid in inferred:
+                resolved = pack_id_to_item_id.get(str(pid))
+                if resolved and resolved != item_copy["id"] and resolved not in deps:
+                    deps.append(resolved)
+        item_copy["dependencies"] = sorted(set(deps))
+        cleaned_items.append(item_copy)
+
+    total_size_bytes = sum(int(it.get("size_bytes", 0)) for it in cleaned_items)
+    total_nsfw_items = sum(1 for it in cleaned_items if it.get("nsfw") is True)
+
     catalog = {
         "schema_version": SCHEMA_VERSION,
         "feed_id": feed_id,
         "name": name,
         "description": description,
         "homepage_url": homepage_url,
+        "guidelines_url": DEFAULT_GUIDELINES_URL,
         "updated_utc": now,
+        "stats": {
+            "total_items": len(cleaned_items),
+            "total_authors": len(authors),
+            "nsfw_items": total_nsfw_items,
+            "total_size_bytes": total_size_bytes,
+        },
         "categories": dict(sorted(global_categories.items())),
         "authors": authors,
-        "items": merged_items,
+        "items": cleaned_items,
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -423,15 +553,23 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "update-user":
         branch = args.branch or f"user/{args.username}"
+        args.indexes_dir.mkdir(parents=True, exist_ok=True)
+        shard_path = args.indexes_dir / f"{args.username}.json"
+        previous_shard: dict[str, Any] | None = None
+        if shard_path.is_file():
+            try:
+                previous_shard = json.loads(shard_path.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                previous_shard = None
+
         shard = build_user_shard(
             assets_root=args.assets_root.resolve(),
             username=args.username,
             branch=branch,
             raw_base_url=args.raw_base_url,
             timestamp=args.timestamp,
+            previous_shard=previous_shard,
         )
-        args.indexes_dir.mkdir(parents=True, exist_ok=True)
-        shard_path = args.indexes_dir / f"{args.username}.json"
         if shard["items"]:
             shard_path.write_text(json.dumps(shard, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"Wrote {len(shard['items'])} item(s) to {shard_path}")

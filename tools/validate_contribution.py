@@ -240,11 +240,14 @@ def validate_meta_json(parsed: object, label: str, errors: list[str]) -> None:
         if str_field in parsed and parsed[str_field] is not None and not isinstance(parsed[str_field], str):
             errors.append(f"{label}: field '{str_field}' must be a string.")
 
-    for list_field in ("tags", "body_types"):
+    for list_field in ("tags", "body_types", "dependencies", "content_warnings"):
         if list_field in parsed and parsed[list_field] is not None:
             val = parsed[list_field]
             if not isinstance(val, list) or not all(isinstance(x, str) for x in val):
                 errors.append(f"{label}: field '{list_field}' must be an array of strings.")
+
+    if "nsfw" in parsed and parsed["nsfw"] is not None and not isinstance(parsed["nsfw"], bool):
+        errors.append(f"{label}: field 'nsfw' must be a boolean (true or false).")
 
 
 def validate_zip_archive(file_path: Path, ext: str, label: str, errors: list[str]) -> None:
@@ -526,8 +529,8 @@ def validate_index_pr(repo_root: Path, changed_entries: Iterable[tuple[str, str]
             result.errors.append(f"{rel_path}: root must be a JSON object.")
             continue
 
-        if doc.get("schema_version") != 1:
-            result.errors.append(f"{rel_path}: schema_version must be 1.")
+        if doc.get("schema_version") not in (1, 2):
+            result.errors.append(f"{rel_path}: schema_version must be 1 or 2.")
 
         items = doc.get("items")
         if not isinstance(items, list):
@@ -559,6 +562,18 @@ def validate_index_pr(repo_root: Path, changed_entries: Iterable[tuple[str, str]
             if item.get("category") not in VALID_INDEX_CATEGORIES:
                 result.errors.append(f"{prefix} invalid category '{item.get('category')}'.")
 
+            deps = item.get("dependencies")
+            if deps is not None and (not isinstance(deps, list) or not all(isinstance(d, str) for d in deps)):
+                result.errors.append(f"{prefix} 'dependencies' must be an array of strings when present.")
+
+            nsfw = item.get("nsfw")
+            if nsfw is not None and not isinstance(nsfw, bool):
+                result.errors.append(f"{prefix} 'nsfw' must be a boolean when present.")
+
+            warnings = item.get("content_warnings")
+            if warnings is not None and (not isinstance(warnings, list) or not all(isinstance(w, str) for w in warnings)):
+                result.errors.append(f"{prefix} 'content_warnings' must be an array of strings when present.")
+
         if is_root_index:
             authors = doc.get("authors")
             if authors is not None and not isinstance(authors, list):
@@ -566,6 +581,9 @@ def validate_index_pr(repo_root: Path, changed_entries: Iterable[tuple[str, str]
             categories = doc.get("categories")
             if categories is not None and not isinstance(categories, dict):
                 result.errors.append(f"{rel_path}: 'categories' must be a JSON object when present.")
+            stats = doc.get("stats")
+            if stats is not None and not isinstance(stats, dict):
+                result.errors.append(f"{rel_path}: 'stats' must be a JSON object when present.")
 
     return result
 

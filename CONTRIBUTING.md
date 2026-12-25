@@ -2,6 +2,8 @@
 
 Thank you for sharing your assets with the Modular Render community!
 
+> **Required Reading:** Before submitting, please review [COMMUNITY_GUIDELINES.md](COMMUNITY_GUIDELINES.md). Content that violates human rights and unauthorized copyrighted assets are strictly forbidden, and any NSFW content **must** be explicitly marked with `"nsfw": true`.
+
 ## Step-by-Step Guide
 
 1. **Fork** `auzne/modular-render-community` on GitHub.
@@ -22,7 +24,7 @@ Thank you for sharing your assets with the Modular Render community!
        ├── skyboxes/     # .hdr, .exr
        └── audio/        # .wav, .ogg, .mp3, .flac, .rhubarb.json
    ```
-   Optional companion files allowed in any of the 4 folders:
+   Optional companion files allowed in any of the 11 folders:
    - Thumbnails: `<asset-name>.png`, `.jpg`, `.jpeg`, or `.webp`
    - Metadata sidecar: `<asset-name>.meta.json` (or `<asset-name>.<ext>.meta.json`)
    - Notes: `.md`
@@ -43,12 +45,17 @@ For `.mrpack` and `.mranim`, metadata is automatically read from the embedded `m
   "license": "CC-BY-4.0",
   "tags": ["cyberpunk", "humanoid", "vrm"],
   "body_types": ["humanoid"],
+  "dependencies": ["auzne/packs/starter-humanoid"],
+  "nsfw": false,
+  "content_warnings": [],
   "thumbnail": "cyberpunk_hero.png",
   "min_app_version": "1.0.0"
 }
 ```
 
-- **Licenses**: You choose your own license for your assets (any string such as `CC0-1.0`, `CC-BY-4.0`, `MIT`, or custom terms). Leaving `license` omitted displays `Unspecified` in Modular Render.
+- **NSFW Marking**: If your asset contains NSFW / adult themes, you **must** set `"nsfw": true` (and optionally `"content_warnings": ["..."]`). Modular Render hides NSFW items by default.
+- **Dependencies**: Optional array of catalog item IDs (`"<author>/<category>/<slug>"`) required by your asset. Pack dependencies inside `.mrender` and `.mrprefab.json` files are also auto-inferred when omitted.
+- **Licenses**: You choose your own license for your assets (any string such as `CC0-1.0`, `CC-BY-4.0`, `MIT`, or custom terms). Leaving `license` omitted displays `Unspecified` in Modular Render. Do not upload copyrighted third-party assets without redistribution rights.
 - **Updating an asset**: Simply replace the file in a new PR (and bump `version` in `manifest.json` or `*.meta.json`). Modular Render automatically detects newer versions and offers one-click updates.
 - **Removing an asset**: Open a PR deleting the file(s) from your `assets/<your-github-username>/` folder.
 

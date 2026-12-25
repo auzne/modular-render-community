@@ -334,6 +334,94 @@ class CommunityIndexGeneratorTests(unittest.TestCase):
             )
             self.assertTrue(idx_res.ok, f"Unexpected index validation errors: {idx_res.errors}")
 
+    def test_auto_infers_pack_dependencies_for_scenes_and_prefabs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            assets_root = tmp_path / "user_assets"
+            indexes_dir = tmp_path / "master" / "indexes"
+            index_out = tmp_path / "master" / "index.json"
+
+            make_valid_mrpack(assets_root / "alice/packs/starter.mrpack", pack_id="builtin_starter", version="1.0.0")
+            demo = assets_root / "alice/scenes/demo.mrender"
+            demo.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(demo, "w") as zf:
+                zf.writestr("project.json", json.dumps({
+                    "character_tracks": [{"pack_id": "builtin_starter"}]
+                }))
+
+            pose = assets_root / "alice/prefabs/wave.mrprefab.json"
+            pose.parent.mkdir(parents=True, exist_ok=True)
+            pose.write_text(json.dumps({
+                "prefab_id": "wave",
+                "name": "Wave",
+                "kind": "CharacterPosePreset",
+                "character_pose": {"animation_id": "builtin_starter/emote:wave_hello"},
+            }), encoding="utf-8")
+
+            shard = generate_index.build_user_shard(assets_root, "alice", "user/alice", timestamp="2026-12-23T12:00:00Z")
+            indexes_dir.mkdir(parents=True, exist_ok=True)
+            (indexes_dir / "alice.json").write_text(json.dumps(shard, indent=2), encoding="utf-8")
+            merged = generate_index.merge_shards(indexes_dir, index_out, timestamp="2026-12-23T12:00:00Z")
+            by_id = {it["id"]: it for it in merged["items"]}
+
+            self.assertEqual(by_id["alice/scenes/demo"]["dependencies"], ["alice/packs/starter"])
+            self.assertEqual(by_id["alice/prefabs/wave"]["dependencies"], ["alice/packs/starter"])
+            self.assertNotIn("_inferred_pack_ids", by_id["alice/scenes/demo"])
+
+    def test_nsfw_marking_schema_v2_stats_and_deterministic_timestamps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            assets_root = tmp_path / "user_assets"
+            indexes_dir = tmp_path / "master" / "indexes"
+            index_out = tmp_path / "master" / "index.json"
+
+            make_valid_glb(assets_root / "alice/models/sfw.glb")
+            make_valid_glb(assets_root / "alice/models/explicit.glb")
+            (assets_root / "alice/models/explicit.meta.json").write_text(
+                json.dumps({"name": "Mature Model", "nsfw": True, "content_warnings": ["nudity"]}),
+                encoding="utf-8",
+            )
+            make_valid_glb(assets_root / "alice/models/tagged.glb")
+            (assets_root / "alice/models/tagged.meta.json").write_text(
+                json.dumps({"name": "Tagged 18+", "tags": ["18+"]}),
+                encoding="utf-8",
+            )
+
+            shard1 = generate_index.build_user_shard(
+                assets_root, "alice", "user/alice", timestamp="2026-12-23T10:00:00Z"
+            )
+            self.assertEqual(shard1["schema_version"], 2)
+            self.assertEqual(shard1["nsfw_count"], 2)
+
+            # Rebuild at later timestamp with previous_shard -> unchanged items preserve old timestamp!
+            shard2 = generate_index.build_user_shard(
+                assets_root,
+                "alice",
+                "user/alice",
+                timestamp="2026-12-24T20:00:00Z",
+                previous_shard=shard1,
+            )
+            by_id = {it["id"]: it for it in shard2["items"]}
+            self.assertEqual(by_id["alice/models/sfw"]["updated_utc"], "2026-12-23T10:00:00Z")
+            self.assertFalse(by_id["alice/models/sfw"]["nsfw"])
+            self.assertTrue(by_id["alice/models/explicit"]["nsfw"])
+            self.assertEqual(by_id["alice/models/explicit"]["content_warnings"], ["nudity"])
+            self.assertTrue(by_id["alice/models/tagged"]["nsfw"])  # auto-marked from tag "18+"
+
+            indexes_dir.mkdir(parents=True, exist_ok=True)
+            (indexes_dir / "alice.json").write_text(json.dumps(shard2, indent=2), encoding="utf-8")
+            merged = generate_index.merge_shards(indexes_dir, index_out, timestamp="2026-12-24T20:00:00Z")
+            self.assertEqual(merged["schema_version"], 2)
+            self.assertEqual(merged["stats"]["total_items"], 3)
+            self.assertEqual(merged["stats"]["nsfw_items"], 2)
+            self.assertEqual(merged["authors"][0]["nsfw_count"], 2)
+
+            idx_res = vc.validate_index_pr(
+                tmp_path / "master",
+                [("M", "index.json"), ("A", "indexes/alice.json")],
+            )
+            self.assertTrue(idx_res.ok, f"Unexpected errors: {idx_res.errors}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # Modular Render Community
 
-Official community repository for optional **packs**, **models**, **scenes**, and **animations** for [Modular Render](https://github.com/auzne/modular-render).
+Official community repository for optional **packs**, **models**, **props**, **animations**, **scenes**, **prefabs**, **shaders**, **LUTs**, **themes**, **skyboxes**, and **audio** for [Modular Render](https://github.com/auzne/modular-render).
 
 All content in this repository is **100% optional** and verified by automated Linux GitHub Actions workflows before entering the catalog.
 
@@ -23,7 +23,7 @@ https://raw.githubusercontent.com/auzne/modular-render-community/master/index.js
    - When validation passes, `Route and Auto-Merge Valid PR` automatically creates `user/<your-github-username>` (if needed), retargets your PR to that branch, and squash-merges it.
    - `Build Community Index` runs on `user/<your-github-username>`, updates `indexes/<your-github-username>.json` and `index.json` with SHA-256 checksums, and opens an auto-merging index PR to `master`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full step-by-step guide and metadata options, and [SECURITY.md](SECURITY.md) for the safety model.
+See [COMMUNITY_GUIDELINES.md](COMMUNITY_GUIDELINES.md) for content & moderation rules (human rights, copyright, and NSFW marking), [CONTRIBUTING.md](CONTRIBUTING.md) for the step-by-step guide and metadata options, and [SECURITY.md](SECURITY.md) for the safety model.
 
 ## Maintainer Setup (GitHub Rulesets & Bot Token)
 
