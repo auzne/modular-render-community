@@ -1,0 +1,21 @@
+{
+  "name": "Bloody Cleaver",
+  "description": "Stylized low-poly butcher cleaver lying in a pool of blood with splatter drops and a smeared blade. Mild gore made to test NSFW filtering. Hidden unless NSFW is enabled in Settings → Community.",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "tags": [
+    "prop",
+    "horror",
+    "gore",
+    "blood",
+    "crime-scene",
+    "low-poly"
+  ],
+  "nsfw": true,
+  "content_warnings": [
+    "gore",
+    "blood"
+  ],
+  "thumbnail": "prop_bloody_cleaver.png",
+  "min_app_version": "1.0.0"
+}
